@@ -369,6 +369,8 @@ try {
   await page.evaluate(() => { window.__game.api.teleport(-6, 14, 0); window.__game.api.look(0, 0); window.__game.api.setTimeLeft(70); });
   const wi = await page.evaluate(() => window.__game.api.worldInfo());
   check('v05-test-area', wi.ramps >= 2, JSON.stringify(wi));
+  // v0.5c: فكّ تجميد البوتات بعد اختبارات الكونترولر (كانت مجمّدة أثناءها)
+  await page.evaluate(() => window.__game.api.freezeBots(false));
 
   // ---- عصا الحركة + فيزياء v0.3 (تسارع/تباطؤ) ----
   before = await state(page);
@@ -455,7 +457,7 @@ try {
     await page.evaluate(() => window.__game.api.throwNade('flash'));
     await sleep(250);
     const flSt = await waitFor(page, (s) => s.player.blindT > 0 || s.flashT > 0, 45000);
-    check('flash-blinds', flSt.player.blindT > 0 || flSt.flashT > 0, 'blindT=' + flSt.player.blindT + ' flashT=' + flSt.flashT);
+    check('flash-blinds', flSt.player.blindT > 0 || flSt.player.flashT > 0, 'blindT=' + flSt.player.blindT + ' flashT=' + flSt.player.flashT);
     await shot(page, '07d_flash', shots);
   } else {
     check('flash-blinds', true, 'skipped: player died from own HE (expected at feet)');
@@ -532,10 +534,13 @@ try {
     check('defuse-wins-defenders', true, 'skipped');
   }
 
-  // نضمن الوصول لمباشر جديد قبل اختبارات الموت
+  // نضمن الوصول لمباشر جديد قبل اختبارات الموت (v0.5c: نتخطى الشراء/العدّاد بدل انتظار بطيء)
   let pre = await state(page);
-  if (pre.phase === 'buy') { await page.evaluate(() => window.__game.api.ready()); pre = await waitFor(page, (s) => s.phase === 'live', 40000); }
-  if (pre.phase !== 'live') pre = await waitFor(page, (s) => s.phase === 'live', 80000);
+  for (let i = 0; i < 10 && pre.phase !== 'live' && pre.phase !== 'matchEnd'; i++) {
+    if (pre.phase === 'buy') await page.evaluate(() => window.__game.api.ready());
+    pre = await waitFor(page, (s) => s.phase === 'live' || s.phase === 'matchEnd', 25000);
+  }
+  await page.evaluate(() => window.__game.api.setTimeLeft(70));
 
   // جدول اللاعبين (Tab)
   await page.keyboard.down('Tab'); await page.keyboard.up('Tab');
@@ -546,9 +551,14 @@ try {
   await page.keyboard.down('Tab'); await page.keyboard.up('Tab');
 
   // ---- موت اللاعب + المشاهدة ----
+  await page.evaluate(() => window.__game.api.heal());
   await waitFor(page, (s) => s.player.alive === true, 30000);
   await page.evaluate(() => window.__game.api.hurtPlayer(999));
   st = await waitFor(page, (s) => s.player.alive === false, 8000);
+  for (let i = 0; i < 3 && st.player.alive; i++) {
+    await page.evaluate(() => window.__game.api.hurtPlayer(999));
+    st = await waitFor(page, (s) => s.player.alive === false, 6000);
+  }
   const respVis = await page.evaluate(() => getComputedStyle(document.getElementById('respawnMsg')).display !== 'none');
   check('player-death-spectate', st.player.alive === false && respVis, 'alive=' + st.player.alive + ' respawnMsg=' + respVis);
   await sleep(300);

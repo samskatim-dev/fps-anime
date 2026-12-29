@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# يجهّز موديلات لوفي/تانجيرو/غوكو/فيجيتا من المصادر الخام:
-# - يشيل morph targets الزائدة (لوفي 18MB -> 1.6MB)
-# - يثبّت الأذرع المفرودة T-pose لوضعية وقوف طبيعية (الموديلات اللي بلا أنيميشن)
-# - يخفّض الخامات لحد 512 بكسل ويحوّلها JPEG إذا بلا شفافية
-# - يبقي الأنيميشنات المطلوبة بس (تانجيرو: Idle/Walk/Run/Hit/DashSlash/SwordCombo)
+# يجهّز الموديلات من المصادر الخام (أوبريترز Quaternius + UAL v0.5):
+# - يشيل morph targets الزائدة
+# - يخفّض الخامات لحد max_tex ويحوّلها JPEG إذا بلا شفافية
+# - يبقي الأنيميشنات المطلوبة بس
+# - v0.5c: ضغط الأنيميشن — رمي قنوات الأصابع/المساعدة، ترجمة للورك/الجذر بس، تقليل العيّنات لـ 12fps
 # المصادر الخام بتنزّلها tools/fetch_assets.mjs ع tmp/src/
-import os, io, json, struct, math, sys
+import os, io, json, struct, math, sys, re
 import numpy as np
 from PIL import Image
 
@@ -23,7 +23,6 @@ def load_glb(fn):
     return j, binc
 
 def save_glb(j, binc, fn):
-    # strip byteOffset/byteLength keys that we manage
     jb = json.dumps(j, separators=(',', ':')).encode('utf8')
     jb += b' ' * ((4 - len(jb) % 4) % 4)
     binc = binc + b'\0' * ((4 - len(binc) % 4) % 4)
@@ -102,7 +101,120 @@ def apply_poses(j, poses):
         nodes[i]['rotation'] = [float(x) for x in q]
         print('  posed', bn, 'idx', i)
 
-def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=512, strip_morph=True, drop_vrm=True, jpeg_q=82, keep_anims_re=None):
+# ---------- v0.5c: ضغط الأنيميشن ----------
+ANIM_DROP_RE = re.compile(r'finger|thumb|index|middle|ring|pinky|little|toe|ik|twist|roll|handslot|weapon|prop', re.I)
+ANIM_HIP_RE = re.compile(r'hip|pelvis|root', re.I)
+
+def _acc_read(j, binc, ai):
+    a = j['accessors'][ai]
+    if a.get('componentType') != 5126 or 'sparse' in a:
+        return None
+    bv = j['bufferViews'][a['bufferView']]
+    comp = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}.get(a['type'])
+    if not comp:
+        return None
+    stride = bv.get('byteStride')
+    if stride and stride != comp * 4:
+        return None
+    off = bv.get('byteOffset', 0) + a.get('byteOffset', 0)
+    n = a['count'] * comp
+    if off + n * 4 > len(binc):
+        return None
+    arr = np.frombuffer(bytes(binc), dtype='<f4', count=n, offset=off).astype(np.float32)
+    return arr.reshape(a['count'], comp).copy()
+
+def _acc_add(j, binc, arr, typ):
+    data = arr.astype('<f4').tobytes()
+    pad = (4 - len(binc) % 4) % 4
+    if pad: binc += b'\0' * pad
+    off = len(binc); binc += data
+    j['bufferViews'].append({'buffer': 0, 'byteOffset': off, 'byteLength': len(data)})
+    acc = {'bufferView': len(j['bufferViews']) - 1, 'componentType': 5126, 'count': int(arr.shape[0]), 'type': typ}
+    if typ == 'SCALAR':
+        acc['min'] = [float(arr.min())]
+        acc['max'] = [float(arr.max())]
+    j['accessors'].append(acc)
+    return len(j['accessors']) - 1
+
+def compress_anims(j, binc, target_fps=12, max_keys_per_clip=600):
+    """يرجّع binc الجديد (bytearray) بعد ضغط كل الأنيميشنات."""
+    nodes = j.get('nodes', [])
+    bb = bytearray(binc)
+    def node_name(i):
+        try:
+            n = nodes[i]
+            return (n.get('name') or '')
+        except Exception:
+            return ''
+    for a in j.get('animations', []):
+        try:
+            keep = []
+            for ch in a.get('channels', []):
+                t = ch.get('target', {})
+                node = t.get('node'); path = t.get('path')
+                if node is None or path not in ('rotation', 'translation'):
+                    continue
+                nm = node_name(node)
+                if ANIM_DROP_RE.search(nm):
+                    continue
+                if path == 'translation' and not ANIM_HIP_RE.search(nm):
+                    continue
+                keep.append(ch)
+            if not keep:
+                continue
+            cache = {}
+            new_samplers = []
+            for ch in keep:
+                si = ch['sampler']
+                s = a['samplers'][si]
+                key = (s.get('input'), s.get('output'), s.get('interpolation', 'LINEAR'))
+                if key not in cache:
+                    times = _acc_read(j, bb, s['input'])
+                    vals = _acc_read(j, bb, s['output'])
+                    if times is None or vals is None or len(times) < 2:
+                        cache[key] = None
+                    else:
+                        times = times[:, 0]
+                        n = len(times)
+                        dur = float(times[-1] - times[0]) if n > 1 else 0.0
+                        maxn = max(2, int(round(max(dur, 0.05) * target_fps)) + 1, 2)
+                        maxn = min(maxn, max_keys_per_clip)
+                        if maxn < n:
+                            idxs = np.unique(np.round(np.linspace(0, n - 1, maxn)).astype(int))
+                            t2 = times[idxs].reshape(-1, 1); v2 = vals[idxs]
+                        else:
+                            t2 = times.reshape(-1, 1); v2 = vals
+                        ni = _acc_add(j, bb, t2, 'SCALAR')
+                        no = _acc_add(j, bb, v2, 'VEC4' if v2.shape[1] == 4 else 'VEC3')
+                        cache[key] = len(new_samplers)
+                        new_samplers.append({'input': ni, 'output': no, 'interpolation': s.get('interpolation', 'LINEAR')})
+                        print('  anim', a.get('name'), 'keys', len(times), '->', (maxn if maxn < len(times) else len(times)))
+                if cache[key] is None:
+                    # fallback: خلّي السمبلر الأصلي
+                    if si not in [x.get('__old') for x in new_samplers]:
+                        new_samplers.append({'__old': si})
+                    ch['sampler'] = len(new_samplers) - 1
+                else:
+                    ch['sampler'] = cache[key]
+            # رجّع السمبلرات القديمة إذا في fallback
+            final_samplers = []
+            remap = {}
+            for i, ns in enumerate(new_samplers):
+                if '__old' in ns:
+                    remap[i] = len(final_samplers)
+                    final_samplers.append(a['samplers'][ns['__old']])
+                else:
+                    remap[i] = len(final_samplers)
+                    final_samplers.append(ns)
+            for ch in keep:
+                ch['sampler'] = remap[ch['sampler']]
+            a['channels'] = keep
+            a['samplers'] = final_samplers
+        except Exception as e:
+            print('  anim compress error', a.get('name'), e)
+    return bb
+
+def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=512, strip_morph=True, drop_vrm=True, jpeg_q=82, keep_anims_re=None, anim_fps=12, anim_max_keys=600):
     j, binc = load_glb(src)
     if poses: apply_poses(j, poses)
     if strip_morph:
@@ -116,8 +228,7 @@ def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=5
             j['animations'] = keep
             if not keep: del j['animations']
         if keep_anims_re:
-            import re as _re
-            pat = _re.compile(keep_anims_re, _re.I)
+            pat = re.compile(keep_anims_re, re.I)
             keep2 = [a for a in j.get('animations', []) if pat.search(a.get('name') or '')]
             if keep2 and len(keep2) < len(j.get('animations', [])):
                 j['animations'] = keep2
@@ -128,6 +239,8 @@ def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=5
             for a in j.get('animations', []):
                 nm = a.get('name') or ''
                 if nm in rename_anims: a['name'] = rename_anims[nm]
+        if j.get('animations') and anim_fps:
+            binc = bytes(compress_anims(j, binc, target_fps=anim_fps, max_keys_per_clip=anim_max_keys))
         for a in j.get('animations', []):
             chans = []
             for ch in a.get('channels', []):
@@ -229,9 +342,9 @@ def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=5
 
 KEEP_RE = r'^(Idle_Loop|Walk_Loop|Jog_Fwd_Loop|Sprint_Loop|Jump_Start|Jump_Loop|Jump_Land|Crouch_Idle_Loop|Crouch_Fwd_Loop|Pistol_Shoot|Pistol_Aim_Neutral|Pistol_Reload|Hit_Chest|Death01|Roll)$'
 SPECS = [
-  # v0.5 — أوبريترز واقعيين: Quaternius Universal Base Characters + UAL1/2 (٨٦ أنيميشن) -> نموذج خفيف بكليبات الحركة الأساسية
-  dict(id='operator_m', src='tmp/src/operator_m.glb', dst='models/operator_m.glb', max_tex=256, keep_anims_re=KEEP_RE),
-  dict(id='operator_f', src='tmp/src/operator_f.glb', dst='models/operator_f.glb', max_tex=256, keep_anims_re=KEEP_RE),
+  # v0.5 — أوبريترز واقعيين: Quaternius Universal Base Characters + UAL1/2 -> نموذج خفيف بكليبات الحركة الأساسية
+  dict(id='operator_m', src='tmp/src/operator_m.glb', dst='models/operator_m.glb', max_tex=256, keep_anims_re=KEEP_RE, anim_fps=12, anim_max_keys=600),
+  dict(id='operator_f', src='tmp/src/operator_f.glb', dst='models/operator_f.glb', max_tex=256, keep_anims_re=KEEP_RE, anim_fps=12, anim_max_keys=600),
 ]
 
 
