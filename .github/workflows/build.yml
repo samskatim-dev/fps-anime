@@ -9,6 +9,7 @@ on:
       - 'index.html'
       - 'js/**'
       - 'tools/**'
+      - 'bundle/**'
       - '.github/workflows/build.yml'
 
 permissions:
@@ -28,6 +29,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Decode bundled sources (first sync)
+        run: |
+          python3 - <<'PY'
+          import gzip, os, shutil
+          m = {'index.html.gz':'index.html','world.js.gz':'js/world.js','game.js.gz':'js/game.js','game_test.mjs.gz':'tools/game_test.mjs','optimize_models.py.gz':'tools/optimize_models.py'}
+          for src, dst in m.items():
+              p = os.path.join('bundle', src)
+              if os.path.exists(p):
+                  data = gzip.decompress(open(p, 'rb').read())
+                  os.makedirs(os.path.dirname(dst) or '.', exist_ok=True)
+                  open(dst, 'wb').write(data)
+                  print('decoded', p, '->', dst, len(data))
+          if os.path.isdir('bundle'):
+              shutil.rmtree('bundle')
+          PY
+          test -f js/game.js && test -f js/world.js && test -f index.html
+          node --check js/game.js && node --check js/world.js && node --check tools/game_test.mjs
       - name: Fetch anime GLB models + three.js libs
         run: node tools/fetch_assets.mjs
       - name: Optimize raw models (luffy tanjiro goku vegeta)
@@ -36,12 +54,12 @@ jobs:
           python3 tools/optimize_models.py
       - name: Probe models (animations, tris, sizes)
         run: node tools/probe_models.mjs
-      - name: Commit fetched assets
+      - name: Commit sources + fetched assets
         run: |
           git config user.name "pally-build"
           git config user.email "actions@users.noreply.github.com"
-          git add lib models
-          git diff --cached --quiet || git commit -m "assets: fetch anime roster + libs [skip ci]"
+          git add -A -- lib models index.html js tools bundle assets.json
+          git diff --cached --quiet || git commit -m "assets: sync sources + fetch anime roster + libs [skip ci]"
           git pull --rebase origin main || true
           git push origin main || true
 
