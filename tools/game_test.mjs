@@ -462,14 +462,14 @@ try {
   while (rounds < 14) {
     st = await state(page);
     if (st.phase === 'matchEnd') break;
-    if (st.phase === 'buy') { await page.evaluate(() => window.__game.api.ready()); await sleep(300); st = await state(page); }
+    if (st.phase === 'roundEnd') st = await waitFor(page, (s) => s.phase === 'buy' || s.phase === 'live' || s.phase === 'matchEnd', 30000);
+    if (st.phase === 'matchEnd') break;
+    if (st.phase === 'buy') { await page.evaluate(() => window.__game.api.ready()); await sleep(400); }
     st = await waitFor(page, (s) => s.phase === 'live' || s.phase === 'matchEnd', 60000);
     if (st.phase !== 'live') break;
     await page.evaluate(() => window.__game.api.killTeam(1));
     st = await waitFor(page, (s) => s.phase === 'roundEnd' || s.phase === 'matchEnd', 20000);
     rounds++;
-    if (st.phase === 'matchEnd') break;
-    st = await waitFor(page, (s) => s.phase === 'buy' || s.phase === 'live' || s.phase === 'matchEnd', 60000);
     if (st.phase === 'matchEnd') break;
   }
   st = await state(page);
