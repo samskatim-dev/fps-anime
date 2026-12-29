@@ -382,6 +382,58 @@
       contactShadow(cover.position.x, cover.position.z, 2.2, 1.5);
     });
 
+    // ---------- v0.5: ساحة الاختبار (منحدر + درج + منصّات فوق الأرض) ----------
+    var ramps = [];
+    function addRampCol(x0, x1, z0, z1, y0, y1) {
+      ramps.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, y0: y0, y1: y1, axis: 'z' });
+    }
+    function addRampMesh(x0, x1, z0, z1, y0, y1, material) {
+      var geo = new THREE.BufferGeometry();
+      var P = [
+        [x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1],
+        [x0, y0, z0], [x1, y0, z0], [x1, y1, z1], [x0, y1, z1]
+      ];
+      var idx = [4,5,6, 4,6,7,  0,4,7, 0,7,3,  1,2,6, 1,6,5,  3,7,6, 3,6,2,  0,1,5, 0,5,4,  0,3,2, 0,2,1];
+      var pos = [];
+      idx.forEach(function (i) { pos.push(P[i][0], P[i][1], P[i][2]); });
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.computeVertexNormals();
+      var mesh = new THREE.Mesh(geo, material);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      scene.add(mesh); freeze(mesh);
+      return mesh;
+    }
+    var rampMat = new THREE.MeshStandardMaterial({ color: 0x6b7079, roughness: 0.82, metalness: 0.18, side: THREE.DoubleSide });
+    rampMat.name = 'rampMat'; createdMats.push(rampMat);
+    var stairMat = new THREE.MeshStandardMaterial({ color: 0x777c85, roughness: 0.86, metalness: 0.14 });
+    stairMat.name = 'stairMat'; createdMats.push(stairMat);
+    // منحدر ١: x 17.5..19.0 — من z=-16.4 (y=0) لـ z=-12.2 (y=1.6) ثم منصّة ١٫٦م
+    addRampCol(17.5, 19.0, -16.4, -12.2, 0, 1.6);
+    addRampMesh(17.5, 19.0, -16.4, -12.2, 0, 1.6, rampMat);
+    addBox(18.25, 0, -11.55, 1.5, 1.6, 1.3, 'concrete');
+    // خطوط تحذير على حافتي المنحدر
+    [-0.72, 0.72].forEach(function (dx) {
+      var st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 4.32), mats.hazard);
+      st.position.set(18.25 + dx, 0.815, -14.3); st.rotation.x = Math.atan2(1.6, 4.2);
+      scene.add(st); freeze(st);
+    });
+    // درج ٢: x 19.3..20.7 — ٧ درجات من z=-15.8 (y=0) لـ z=-11.9 (y=1.55) ثم منصّة
+    (function () {
+      var steps = 7, rise = 1.55 / steps, run = 3.9 / steps;
+      for (var i = 0; i < steps; i++) {
+        addBox(20.0, i * rise, -15.8 + run * (i + 0.5), 1.4, rise, run, stairMat, { collide: false });
+        var nose = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.025, 0.05), mats.hazard);
+        nose.position.set(20.0, (i + 1) * rise + 0.012, -15.8 + run * i + 0.03);
+        scene.add(nose); freeze(nose);
+      }
+      addRampCol(19.3, 20.7, -15.8, -11.9, 0, 1.55);
+      addBox(20.0, 0, -11.4, 1.4, 1.55, 1.0, 'concrete');
+      // حاجز جانبي خفيف بين اللوحتين
+      var rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 4.2), mats.steel);
+      rail.position.set(19.15, 1.0, -14.3); rail.rotation.x = 0.36; scene.add(rail); freeze(rail);
+    })();
+    var testArea = { x0: 17.4, x1: 20.8, z0: -16.6, z1: -10.7, rampTop: 1.6, stairTop: 1.55 };
+
     // ---------- الإضاءة v0.3: صناعية أدفأ وأخفض + هالة/bloom خفيف ----------
     var hemi = new THREE.HemisphereLight(0x9db4d0, 0x1c2026, 0.58); scene.add(hemi);
     var sun = new THREE.DirectionalLight(0xcfe0ff, 0.62);
@@ -417,7 +469,7 @@
     var nav = [
       { x: -12, z: 12 }, { x: 0, z: 9.5 }, { x: 12, z: 12.5 }, { x: -12, z: -12.5 }, { x: 0, z: -13.2 },
       { x: 10.2, z: -11.4 }, { x: -12.5, z: 0.5 }, { x: 0.2, z: 0.2 }, { x: 12, z: 0.8 }, { x: -12, z: 4.5 },
-      { x: 11.8, z: 5.2 }, { x: -6.5, z: -7.2 }, { x: 6.5, z: -7.5 }, { x: -20.5, z: 11.6 }, { x: 19.5, z: -14 },
+      { x: 11.8, z: 5.2 }, { x: -6.5, z: -7.2 }, { x: 6.5, z: -7.5 }, { x: -20.5, z: 11.6 }, { x: 19.0, z: -9.4 },
       { x: 0.2, z: 6.4 }, { x: 10.2, z: 5.4 }, { x: -10.2, z: -13.2 }, { x: -6.2, z: 12.2 }, { x: 6.4, z: 12.4 },
       { x: 19, z: 9.5 }, { x: -20.5, z: -14 }, { x: 20.5, z: 15 }, { x: -4, z: -5.2 }, { x: 4.2, z: -3.2 },
       { x: -14.5, z: 12.2 }, { x: 15.2, z: 5.4 }, { x: -14.5, z: 14.2 }, { x: 15.2, z: 7.6 }
@@ -533,7 +585,7 @@
     }
 
     return {
-      colliders: colliders, spawns: spawns, nav: nav, bounds: { minX: -24, maxX: 24, minZ: -18, maxZ: 18 },
+      colliders: colliders, spawns: spawns, nav: nav, ramps: ramps, testArea: testArea, bounds: { minX: -24, maxX: 24, minZ: -18, maxZ: 18 },
       resolveMove: resolveMove, groundAt: groundAt, raycast: raycast, losClear: losClear, solidAt: solidAt, STEP: STEP,
       sun: sun, hemi: hemi, sites: sites, pointLights: pointLights, setQuality: setQuality, setShadows: setShadows,
       glowSprites: glowSprites, contactCount: contactCount,

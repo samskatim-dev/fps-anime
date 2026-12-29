@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1320">
-<title>ستريك سوريا ٣ ضد ٣ — FPS</title>
+<title>أنمي سترايك ٣ ضد ٣ — FPS</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,6 +173,10 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
 #jumpBtn{right:132px;bottom:92px;width:48px;height:48px;border-color:#7fd2ff66}
 #swapBtn{right:26px;bottom:118px;width:52px;height:52px}
 #adsBtn{right:88px;bottom:132px;width:48px;height:48px;border-color:#ffc23c88;background:#4a3510aa}
+#sprintBtn{left:146px;bottom:22px;width:52px;height:52px;border-color:#7fd2ff88;background:#112b4a99}
+#sprintBtn.on{background:#3aa8ffcc;color:#04121f}
+#crouchBtn{left:146px;bottom:84px;width:52px;height:52px;border-color:#ffc23c88;background:#3a2c10aa}
+#crouchBtn.on{background:#ffc23ccc;color:#2a1400}
 #lookZone{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
 .send{display:none}
 
@@ -289,8 +293,8 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
 <canvas id="gl"></canvas>
 
 <div id="loading" class="ov">
-  <h1>ستريك <span>سوريا</span></h1>
-  <div class="sub">٣ ضد ٣ • ١٢ شخصية • مستودع صناعي — FPS من منظور الشخص الأول</div>
+  <h1>أنمي <span>سترايك</span></h1>
+  <div class="sub">٣ ضد ٣ • فرقة عمليات • مستودع صناعي — FPS من منظور الشخص الأول</div>
   <div class="bar"><i id="loadBar"></i></div>
   <div id="loadPct">٠٪</div>
   <div id="loadMsg">جاري تحميل الشخصيات…</div>
@@ -299,7 +303,7 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
 <!-- ============ LOBBY ============ -->
 <div id="lobby" class="ov hidden">
   <div class="top">
-    <div class="brand"><b>ستريك <em>سوريا</em></b><small>٣ ضد ٣</small></div>
+    <div class="brand"><b>أنمي <em>سترايك</em></b><small>٣ ضد ٣</small></div>
     <div class="pill">أول فريق لـ<b>٥</b> جولات يفوز</div>
   </div>
 
@@ -325,9 +329,9 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
   </div>
 
   <div id="heroInfo">
-    <div id="heroName">ناروتو</div>
-    <div id="heroTag">هوكاجي السابع</div>
-    <div id="heroPerk">سرعة حركة +١٢٪</div>
+    <div id="heroName">الكابتن</div>
+    <div id="heroTag">قائد الفرقة</div>
+    <div id="heroPerk">★ توازن كامل — بندقية هجومية</div>
     <div class="hint">اضغط أي شخصية من الشريط تحت للتغيير</div>
   </div>
 
@@ -358,13 +362,13 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
   <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
   <div id="scope"></div>
   <div id="hpWrap">
-    <div id="hpLabel">ناروتو • ١٠٠</div>
+    <div id="hpLabel">الكابتن • ١٠٠</div>
     <div id="hpBar"><i id="hpFill"></i></div>
   </div>
   <div id="roundBanner"><b id="rbTitle"></b><span id="rbSub"></span></div>
   <div id="respawnMsg">خرجت!<small id="respSub">تشاهد زميلك…</small></div>
   <div id="countdown"><b id="cdNum">٣</b><span id="cdTxt">استعد!</span></div>
-  <div id="hintBar">WASD للحركة • الماوس للتوجيه • كليبس للإطلاق • R تعبئة • G قنبلة • E زرع/فك • Tab جدول</div>
+  <div id="hintBar">WASD للحركة • Shift جري • C انحناء • كليبس للإطلاق • R تعبئة • G قنبلة • E زرع/فك • Tab جدول</div>
   <div id="controls">
     <div id="lookZone"></div>
     <div id="joy"><i id="joyKnob"></i></div>
@@ -372,6 +376,8 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
     <button class="roundBtn" id="reloadBtn">تعبئة</button>
     <button class="roundBtn" id="swapBtn">بدّل</button>
     <button class="roundBtn" id="jumpBtn">قفز</button>
+    <button class="roundBtn" id="sprintBtn">جري</button>
+    <button class="roundBtn" id="crouchBtn">انحناء</button>
     <button class="roundBtn" id="adsBtn">تصويب</button>
     <button class="nadeBtn" id="heBtn">HE <b>0</b></button>
     <button class="nadeBtn" id="flashBtn">FL <b>0</b></button>
@@ -424,6 +430,8 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
 <script src="js/world.js"></script>
+<script src="js/charctl.js"></script>
+<script src="js/anim.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

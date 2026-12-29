@@ -1,5 +1,5 @@
 // اختبار حقيقي بالمتصفح (puppeteer-core + Chrome في GitHub Actions):
-// ردهة ١٢ شخصية + اختيار الفرق + بدء المباراة + منظور أول + إطلاق/تعبئة/تبديل/قفز/تصويب
+// ردهة ٦ أوبريترز + اختيار الفرق + بدء المباراة + منظور أول + إطلاق/تعبئة/تبديل/قفز/تصويب
 // + عصا وتحريك النظر باللمس + ذكاء البوتات + الجولات + شاشة النتيجة + FPS + لقطات
 import fs from 'node:fs';
 import path from 'node:path';
@@ -118,15 +118,15 @@ try {
   // ---- roster ----
   const roster = await page.evaluate(() => window.__game.roster);
   report.roster = roster.map(r => ({ id: r.id, ar: r.ar, ok: r.ok, err: r.err, weapon: r.weapon, speed: r.speed, hp: r.hp, thumb: !!r.thumb }));
-  check('roster-12', roster.length === 12, 'count=' + roster.length);
+  check('roster-6', roster.length === 6, 'count=' + roster.length);
   check('roster-all-loaded', roster.every(r => r.ok), roster.filter(r => !r.ok).map(r => r.id + ':' + r.err).join(' | ') || 'all ok');
   check('roster-thumbs', roster.every(r => r.thumb), roster.filter(r => !r.thumb).map(r => r.id).join(',') || 'all thumbs');
   const distinctWeapons = new Set(roster.map(r => r.weapon));
   check('roster-varied-weapons', distinctWeapons.size >= 4, [...distinctWeapons].join(','));
-  check('roster-varied-speed', new Set(roster.map(r => r.speed)).size >= 5, [...new Set(roster.map(r => r.speed))].join(','));
+  check('roster-varied-speed', new Set(roster.map(r => r.speed)).size >= 4, [...new Set(roster.map(r => r.speed))].join(','));
   const cardCount = await page.evaluate(() => document.querySelectorAll('#cards .card').length);
   const imgOk = await page.evaluate(() => Array.from(document.querySelectorAll('#cards .card img')).filter(i => i.src && i.src.startsWith('data:image')).length);
-  check('lobby-cards-dom', cardCount === 12 && imgOk === 12, 'cards=' + cardCount + ' dataURLimgs=' + imgOk);
+  check('lobby-cards-dom', cardCount === 6 && imgOk === 6, 'cards=' + cardCount + ' dataURLimgs=' + imgOk);
   const slotCount = await page.evaluate(() => document.querySelectorAll('#slotsA .slot, #slotsB .slot').length);
   check('lobby-slots-6', slotCount === 6, 'slots=' + slotCount);
 
@@ -137,8 +137,10 @@ try {
   const withIdle = Object.values(anims).filter(a => a && a.idle).length;
   const withAttack = Object.values(anims).filter(a => a && a.attack).length;
   const withRun = Object.values(anims).filter(a => a && (a.run || a.walk)).length;
-  check('anims-clips', withClips >= 7, 'modelsWithClips=' + withClips + ' idle=' + withIdle + ' attack=' + withAttack + ' run/walk=' + withRun);
-  check('anims-mapped', withIdle >= 7 && withAttack >= 6 && withRun >= 6, 'idle=' + withIdle + ' attack=' + withAttack + ' run=' + withRun);
+  check('anims-clips', withClips >= 6, 'modelsWithClips=' + withClips + ' idle=' + withIdle + ' attack=' + withAttack + ' run/walk=' + withRun);
+  check('anims-mapped', withIdle >= 6 && withAttack >= 6 && withRun >= 6, 'idle=' + withIdle + ' attack=' + withAttack + ' run=' + withRun);
+  const withDeath = Object.values(anims).filter(a => a && a.death).length;
+  check('v05-anims-death-mapped', withDeath >= 6, 'death=' + withDeath);
 
   const optBtns = await page.evaluate(() => ['modeBtn', 'diffBtn', 'econBtn', 'qualityBtn'].every(id => !!document.getElementById(id)));
   check('lobby-options', optBtns);
@@ -179,22 +181,22 @@ try {
   const sfxNeed = ['explosion', 'flashRing', 'bombBeep', 'bombPlanted', 'defused', 'grenadeThrow', 'grenadeBounce', 'buy', 'armorHit', 'ambientStart', 'ambientStop', 'plantTick', 'defuseTick'];
   check('sfx-v02', sfxNeed.every(k => sfxKeys.includes(k)), sfxNeed.filter(k => !sfxKeys.includes(k)).join(',') || 'all present');
 
-  for (const pid of ['naruto', 'itachi', 'anya']) {
+  for (const pid of ['captain', 'ghost', 'viper']) {
     await page.evaluate((cid) => window.__game.api.preview(cid), pid);
     await sleep(450);
     await shot(page, 'char_' + pid, shots);
   }
   // اختيار شخصية
-  await page.evaluate(() => window.__game.api.select('naruto'));
+  await page.evaluate(() => window.__game.api.select('captain'));
   await sleep(400);
   let lineup = await page.evaluate(() => window.__game.lineup);
-  check('select-hero-naruto', lineup[0][0] === 'naruto', JSON.stringify(lineup));
+  check('select-hero-captain', lineup[0][0] === 'captain', JSON.stringify(lineup));
   const heroName = await page.evaluate(() => document.getElementById('heroName').textContent);
-  check('hero-info', heroName.includes('ناروتو'), heroName);
+  check('hero-info', heroName.includes('الكابتن'), heroName);
   // الفرق: ٦ شخصيات مختلفة
   const flat = [...lineup[0], ...lineup[1]];
   check('lineup-6-distinct', new Set(flat).size === 6, flat.join(','));
-  await shot(page, '02_lobby_naruto', shots);
+  await shot(page, '02_lobby_captain', shots);
 
   // ---- بدء المباراة (v0.2: تبدأ بمرحلة شراء) ----
   await clickSel(page, '#startBtn');
@@ -212,7 +214,7 @@ try {
   const buyLocked = await page.evaluate(() => window.__game.api.buy('rifle'));
   await sleep(120);
   let bst = await state(page);
-  check('fixed-hero-weapon', buyLocked === false && bst.player.primary === 'smg' && bst.player.weapon === 'smg' && bst.player.money === 6800, 'primary=' + bst.player.primary + ' money=' + bst.player.money);
+  check('fixed-hero-weapon', buyLocked === false && bst.player.primary === 'rifle' && bst.player.weapon === 'rifle' && bst.player.money === 6800, 'primary=' + bst.player.primary + ' money=' + bst.player.money);
   const lockedDom = await page.evaluate(() => document.querySelectorAll('#shopRow .shopItem.locked').length);
   check('shop-locked-weapons', lockedDom === 3, 'locked=' + lockedDom);
   await page.evaluate(() => window.__game.api.buy('armor'));
@@ -229,7 +231,7 @@ try {
   });
   await sleep(150);
   bst = await state(page);
-  check('buy-tap-shop-ui', shopBtnClick && bst.player.primary === 'smg', 'primary=' + bst.player.primary);
+  check('buy-tap-shop-ui', shopBtnClick && bst.player.primary === 'rifle', 'primary=' + bst.player.primary);
 
   // جاهز → عدّ تنازلي → مباشر
   await clickSel(page, '#readyBtn');
@@ -297,6 +299,77 @@ try {
   check('jump', jumpSt.player.y > 0.04 || jumpSt.player.grounded === false, 'y=' + jumpSt.player.y + ' grounded=' + jumpSt.player.grounded);
   await waitFor(page, (s) => s.player.grounded === true, 8000);
 
+  // ================= v0.5: كونترولر الشخصية (CharCtl) =================
+  await page.evaluate(() => { window.__game.api.freezeBots(true); window.__game.api.setTimeLeft(75); });
+  const cs = () => page.evaluate(() => window.__game.api.charState());
+  async function waitChar(pred, timeoutMs) {
+    const t0 = Date.now(); let c = await cs();
+    while (Date.now() - t0 < (timeoutMs || 20000)) { if (pred(c)) return c; await sleep(120); c = await cs(); }
+    return c;
+  }
+  // مشي (عصا نصفها)
+  await page.evaluate(() => { window.__game.api.teleport(0, 10, 0); window.__game.api.setMove(0, 0.45, false, false); });
+  let cWalk = await waitChar(c => c.speed > 1.3, 20000);
+  check('v05-walk', cWalk.speed > 1.3 && cWalk.speed < 3.3, 'speed=' + cWalk.speed);
+  // توقف
+  await page.evaluate(() => window.__game.api.stopMove());
+  let cStop = await waitChar(c => c.speed < 0.25, 15000);
+  check('v05-stop', cStop.speed < 0.25, 'speed=' + cStop.speed);
+  // ركض
+  await page.evaluate(() => { window.__game.api.teleport(0, 10, 0); window.__game.api.setMove(0, 1, false, false); });
+  let cRun = await waitChar(c => c.speed > 3.6, 20000);
+  check('v05-run', cRun.speed > 3.6 && cRun.speed < 5.2, 'speed=' + cRun.speed);
+  // سبرنت
+  await page.evaluate(() => { window.__game.api.teleport(0, 10, 0); window.__game.api.setMove(0, 1, true, false); });
+  let cSprint = await waitChar(c => c.speed > 5.5, 20000);
+  check('v05-sprint', cSprint.speed > 5.5, 'speed=' + cSprint.speed + ' run=' + cRun.speed);
+  // انحناء
+  await page.evaluate(() => { window.__game.api.teleport(0, 10, 0); window.__game.api.setMove(0, 1, false, true); });
+  let cCrouch = await waitChar(c => c.crouching && c.speed > 0.6, 20000);
+  check('v05-crouch', cCrouch.crouching && cCrouch.speed < 2.5, 'crouching=' + cCrouch.crouching + ' speed=' + cCrouch.speed);
+  await page.evaluate(() => window.__game.api.stopMove());
+  await sleep(200);
+  // قفز
+  await page.evaluate(() => { window.__game.api.teleport(0, 10, 0); window.__game.api.jump(); });
+  let cJump = await waitChar(c => !c.grounded && c.y > 0.12, 15000);
+  check('v05-jump-air', !cJump.grounded && cJump.y > 0.12, 'y=' + cJump.y + ' grounded=' + cJump.grounded + ' vy=' + cJump.vy);
+  let cLand = await waitChar(c => c.grounded && c.y < 0.06, 20000);
+  check('v05-jump-land', cLand.grounded && Math.abs(cLand.y) < 0.06, 'y=' + cLand.y);
+  await page.evaluate(() => window.__game.api.jumpHold(false));
+  // جدار (غرب المستودع)
+  await page.evaluate(() => { window.__game.api.teleport(-21.6, 0.5, Math.PI / 2); window.__game.api.setMove(0, 1, false, false); });
+  await waitChar(c => c.x < -23.5 || c.hitWall, 20000);
+  await sleep(700);
+  let cWall = await cs();
+  check('v05-wall', cWall.x > -23.5 && cWall.x < -23.05 && cWall.hitWall === true, 'x=' + cWall.x + ' hitWall=' + cWall.hitWall);
+  await page.evaluate(() => window.__game.api.stopMove());
+  // منحدر
+  await page.evaluate(() => { window.__game.api.teleport(18.25, -16.6, Math.PI); window.__game.api.setMove(0, 1, false, false); });
+  let cRamp = await waitChar(c => c.y > 1.35, 30000);
+  check('v05-ramp', cRamp.y > 1.35, 'y=' + cRamp.y + ' z=' + cRamp.z);
+  await shot(page, '12_ramp', shots);
+  await page.evaluate(() => window.__game.api.stopMove());
+  // درج
+  await page.evaluate(() => { window.__game.api.teleport(20.0, -16.6, Math.PI); window.__game.api.setMove(0, 1, false, false); });
+  let cStair = await waitChar(c => c.y > 1.3, 30000);
+  check('v05-stairs', cStair.y > 1.3, 'y=' + cStair.y + ' z=' + cStair.z);
+  await shot(page, '13_stairs', shots);
+  await page.evaluate(() => window.__game.api.stopMove());
+  // إطلاق أثناء الحركة
+  await page.evaluate(() => { window.__game.api.teleport(0, 10, 0); window.__game.api.setMove(0, 1, false, false); });
+  await waitChar(c => c.speed > 3.0, 20000);
+  const beforeF = await state(page);
+  await page.evaluate(() => window.__game.api.fire());
+  await sleep(1200);
+  const duringF = await cs();
+  await page.evaluate(() => { window.__game.api.stopFire(); window.__game.api.stopMove(); });
+  const afterF = await state(page);
+  check('v05-fire-while-moving', afterF.player.shots > beforeF.player.shots && duringF.speed > 2.0, 'shots ' + beforeF.player.shots + '->' + afterF.player.shots + ' speed=' + duringF.speed);
+  // رجّع اللاعب لمكان التوزيع قبل اختبارات العصا/النظر
+  await page.evaluate(() => { window.__game.api.teleport(-6, 14, 0); window.__game.api.look(0, 0); window.__game.api.setTimeLeft(70); });
+  const wi = await page.evaluate(() => window.__game.api.worldInfo());
+  check('v05-test-area', wi.ramps >= 2, JSON.stringify(wi));
+
   // ---- عصا الحركة + فيزياء v0.3 (تسارع/تباطؤ) ----
   before = await state(page);
   await touchDrag(page, '#joy', 0, -70, 800);
@@ -334,6 +407,32 @@ try {
   const botFixed = after.fighters.filter(f => !f.isPlayer).every(f => rosterW[f.ar] === f.weapon);
   check('v03-bots-fixed-weapon', botFixed, after.fighters.filter(f => !f.isPlayer).map(f => f.ar + ':' + f.weapon + '/' + rosterW[f.ar]).join(' | '));
   await shot(page, '07_bots_round', shots);
+
+  // ================= v0.5: انتقالات أنيميشن البوتات + أنيميشن الموت =================
+  await page.evaluate(() => { window.__game.api.teleport(0, 12, 0); window.__game.api.setTimeLeft(70); });
+  const seen = {};
+  const tAnim0 = Date.now();
+  while (Date.now() - tAnim0 < 45000) {
+    await page.evaluate(() => window.__game.api.heal());
+    const bs = await page.evaluate(() => window.__game.api.botsState());
+    bs.forEach(b => { if (b.anim) { (seen[b.id] = seen[b.id] || new Set()).add(b.anim); } });
+    const all = new Set(); Object.values(seen).forEach(st => st.forEach(a => all.add(a)));
+    if (all.has('idle') && (all.has('run') || all.has('walk')) && all.has('shoot')) break;
+    await sleep(200);
+  }
+  const allSeen = new Set(); Object.values(seen).forEach(st => st.forEach(a => allSeen.add(a)));
+  check('v05-bot-anim-move', allSeen.has('idle') && (allSeen.has('run') || allSeen.has('walk')), [...allSeen].join(','));
+  check('v05-bot-anim-shoot', allSeen.has('shoot'), [...allSeen].join(','));
+  const statesInfo = await page.evaluate(() => window.__game.api.botsState().map(b => b.states));
+  report.botAnimStates = statesInfo;
+  // أنيميشن الموت
+  await page.evaluate(() => { window.__game.api.freezeBots(true); window.__game.api.hurtBot(0, 999); });
+  await sleep(500);
+  const bsDeath = await page.evaluate(() => window.__game.api.botsState());
+  const deadBot = bsDeath.find(b => !b.alive);
+  check('v05-bot-death-anim', !!deadBot && deadBot.anim === 'death', JSON.stringify(deadBot));
+  await shot(page, '14_bot_death', shots);
+  await page.evaluate(() => window.__game.api.freezeBots(false));
 
   // ---- v0.2: قنبلة يدوية ----
   // ننظر للأرض ويرمي عند رجليه حتى ينفجر بجانبه
@@ -457,6 +556,12 @@ try {
   await page.evaluate(() => window.__game.api.killTeam(0));
   const wantB = st.scores[1] + 1;
   st = await waitFor(page, (s) => s.phase === 'roundEnd' && s.scores[1] >= wantB, 30000);
+  // إعادة المحاولة إذا ضاعت أول killTeam بسبب بطء الـswiftshader (النداء لازم يصيب phase=live)
+  for (let retry = 0; retry < 6 && !(st.phase === 'roundEnd' && st.scores[1] >= wantB); retry++) {
+    if (st.phase === 'live') await page.evaluate(() => window.__game.api.killTeam(0));
+    await sleep(500);
+    st = await state(page);
+  }
   check('round-loss-on-wipe', st.phase === 'roundEnd' && st.scores[1] >= wantB, 'phase=' + st.phase + ' scores=' + st.scores.join('-'));
 
   // ---- كمّل المباراة حتى الفوز ٥ (مع مرحلة شراء بين الجولات) ----

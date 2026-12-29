@@ -28,3 +28,8 @@
 - **Quaternius Ultimate Guns Pack** (CC0) — ٦ أسلحة GLB: `models/weapons/{rifle,smg,shotgun,sniper,pistol,knife}.glb` (Assault Rifle 2-1، Submachine Gun 1، Shotgun 1، Sniper Rifle 1، Pistol 1، Bayonet).
 - **Kenney Factory / Retro Urban / Survival** (CC0) و**Quaternius Sci-Fi Essentials Kit** (CC0) — ١٢ مجسم ديكور في `models/props/`: factory_box_{large,small,wide,long}، factory_cone، scifi_{shelves,locker,crate,barrel}، urban_{pallet,dumpster}، survival_workbench.
 - المستودع الوسيط: https://github.com/Touhid-HZ/shooter-asset-library (ATTRIBUTION.md يوثّق كل حزمة ومؤلفها).
+
+
+## v0.5 — شخصيات وحركة واقعية
+- **Quaternius — Universal Base Characters** (Superhero_Male_FullBody و Superhero_Female_FullBody) — CC0، عبر مرآة GitHub: `NafisRayan/Animate-Rigged-Humanoid-No-Blender` (test/human_male.glb و test/human_female.glb — مدموجين مع الكليبات).
+- **Quaternius — Universal Animation Library 1 & 2 (UAL1/UAL2)** — CC0 (٨٦ كليب حركة لكل شخصية: idle/walk/run/jump/crouch/attack/hit/death…)، مدموجة في نفس الملفات.

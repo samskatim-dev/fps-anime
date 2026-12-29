@@ -102,7 +102,7 @@ def apply_poses(j, poses):
         nodes[i]['rotation'] = [float(x) for x in q]
         print('  posed', bn, 'idx', i)
 
-def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=512, strip_morph=True, drop_vrm=True, jpeg_q=82):
+def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=512, strip_morph=True, drop_vrm=True, jpeg_q=82, keep_anims_re=None):
     j, binc = load_glb(src)
     if poses: apply_poses(j, poses)
     if strip_morph:
@@ -115,6 +115,15 @@ def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=5
             keep = [a for a in j['animations'] if (a.get('name') or '') in keep_anims]
             j['animations'] = keep
             if not keep: del j['animations']
+        if keep_anims_re:
+            import re as _re
+            pat = _re.compile(keep_anims_re, _re.I)
+            keep2 = [a for a in j.get('animations', []) if pat.search(a.get('name') or '')]
+            if keep2 and len(keep2) < len(j.get('animations', [])):
+                j['animations'] = keep2
+                print('  kept anims:', [a.get('name') for a in keep2])
+            else:
+                print('  anims (fallback keep all):', [a.get('name') for a in j.get('animations', [])])
         if rename_anims:
             for a in j.get('animations', []):
                 nm = a.get('name') or ''
@@ -218,17 +227,13 @@ def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=5
     save_glb(j, bytes(new_bin), dst)
     print('OK', src, '->', dst, round(os.path.getsize(dst)/1024), 'KB')
 
+KEEP_RE = r'idle|walk|run|jog|sprint|jump|fall|land|crouch|attack|punch|kick|shoot|hit|death|die|lose|strafe|roll|aim|reload'
 SPECS = [
-  dict(id='luffy', src='tmp/src/luffy.vrm', dst='models/luffy.glb', max_tex=512,
-       poses=[('Left arm', 'z', 66), ('Right arm', 'z', -66), ('Left elbow', 'z', 8), ('Right elbow', 'z', -8)]),
-  dict(id='tanjiro', src='tmp/src/tanjiro.glb', dst='models/tanjiro.glb', max_tex=512,
-       keep_anims=['Idle', 'Walk', 'Run', 'SwordCombo'],
-       rename_anims={'Idle': 'idle', 'Walk': 'walk', 'Run': 'run', 'SwordCombo': 'attack'}),
-  dict(id='goku', src='tmp/src/goku.glb', dst='models/goku.glb', max_tex=512,
-       poses=[('SHOULDER_L', 'z', 68), ('SHOULDER_R', 'z', -68)]),
-  dict(id='vegeta', src='tmp/src/vegeta.glb', dst='models/vegeta.glb', max_tex=512,
-       poses=[('SHOULDER_L', 'z', 68), ('SHOULDER_R', 'z', -68)]),
+  # v0.5 — أوبريترز واقعيين: Quaternius Universal Base Characters + UAL1/2 (٨٦ أنيميشن) -> نموذج خفيف بكليبات الحركة الأساسية
+  dict(id='operator_m', src='tmp/src/operator_m.glb', dst='models/operator_m.glb', max_tex=512, keep_anims_re=KEEP_RE),
+  dict(id='operator_f', src='tmp/src/operator_f.glb', dst='models/operator_f.glb', max_tex=512, keep_anims_re=KEEP_RE),
 ]
+
 
 if __name__ == '__main__':
     for sp in SPECS:

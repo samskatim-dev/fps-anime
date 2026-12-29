@@ -1,5 +1,5 @@
 {
-  "note": "روابط تنزيل الشخصيات الـ١٢ (أنمي) + مكتبات three.js — تستعملها tools/fetch_assets.mjs داخل GitHub Actions. موديلات لوفي/تانجيرو/غوكو/فيجيتا بتنزّل خام ع tmp/src/ وبعدين tools/optimize_models.py يجهّزها لمجلد models/ (بلا morph targets زايدة، الأذرع T-pose منزّلة، خامات ≤512).",
+  "note": "v0.5 — شخصيات عمليات واقعية (Quaternius Universal Base Characters + UAL1/UAL2، CC0): الملفات الخام بتنزّل ع tmp/src/ (human_male.glb/human_female.glb من ريبو NafisRayan/Animate-Rigged-Humanoid-No-Blender — دمج جاهز للشخصية مع ٨٦ أنيميشن) وبعدين tools/optimize_models.py يخفّض الخامات لـ512 ويحتفظ بكليبات الحركة الأساسية ويطلع models/operator_m.glb و operator_f.glb.",
   "lib": [
     {
       "file": "lib/three.min.js",
@@ -12,76 +12,16 @@
   ],
   "models": [
     {
-      "id": "naruto",
-      "file": "models/naruto.glb",
-      "url": "https://raw.githubusercontent.com/ricky40043/web-party-games/main/frontend/public/character-models/naruto.glb",
-      "source": "ricky40043/web-party-games (frontend/public/character-models) — fan model"
+      "id": "operator_m",
+      "file": "tmp/src/operator_m.glb",
+      "url": "https://raw.githubusercontent.com/NafisRayan/Animate-Rigged-Humanoid-No-Blender/main/test/human_male.glb",
+      "source": "Quaternius Universal Base Characters (Superhero_Male_FullBody) + Universal Animation Library 1+2 — CC0 — merged via NafisRayan/Animate-Rigged-Humanoid-No-Blender (test/human_male.glb); optimized to models/operator_m.glb"
     },
     {
-      "id": "itachi",
-      "file": "models/itachi.glb",
-      "url": "https://raw.githubusercontent.com/fchapoulliep/narutodex3d/main/public/models/Itachi%20Uchiha/Itachi%20Uchiha.glb",
-      "source": "fchapoulliep/narutodex3d (Itachi Uchiha)"
-    },
-    {
-      "id": "luffy",
-      "file": "tmp/src/luffy.vrm",
-      "url": "https://raw.githubusercontent.com/gryphonagency-ctrl/jeu-gryphon/main/combat-goku-luffy-assets/luffy.vrm",
-      "source": "gryphonagency-ctrl/jeu-gryphon (combat-goku-luffy-assets/luffy.vrm) — VRoid Luffy, optimized to models/luffy.glb"
-    },
-    {
-      "id": "zoro",
-      "file": "models/zoro.glb",
-      "url": "https://raw.githubusercontent.com/ricky40043/web-party-games/main/frontend/public/character-models/zoro.glb",
-      "source": "ricky40043/web-party-games"
-    },
-    {
-      "id": "gojo",
-      "file": "models/gojo.glb",
-      "url": "https://raw.githubusercontent.com/ahmedrty90231-ops/dwada/main/satoru_gojo_shinjuku_battle_style_with_rigs.glb",
-      "source": "ahmedrty90231-ops/dwada (Satoru Gojo Shinjuku battle style, rigged)"
-    },
-    {
-      "id": "sukuna",
-      "file": "models/sukuna.glb",
-      "url": "https://raw.githubusercontent.com/ahmedrty90231-ops/dwada/main/sukuna.glb",
-      "source": "ahmedrty90231-ops/dwada (Sukuna)"
-    },
-    {
-      "id": "goku",
-      "file": "tmp/src/goku.glb",
-      "url": "https://raw.githubusercontent.com/fmoris/DBZ-D-Chain/main/assets/models/goku_zenkai/00_goku0_body.glb",
-      "source": "fmoris/DBZ-D-Chain (goku_zenkai/00_goku0_body.glb) — optimized to models/goku.glb"
-    },
-    {
-      "id": "vegeta",
-      "file": "tmp/src/vegeta.glb",
-      "url": "https://raw.githubusercontent.com/fmoris/DBZ-D-Chain/main/assets/models/vegeta_zenkai/07_vegeta1_body.glb",
-      "source": "fmoris/DBZ-D-Chain (vegeta_zenkai/07_vegeta1_body.glb) — optimized to models/vegeta.glb"
-    },
-    {
-      "id": "tanjiro",
-      "file": "tmp/src/tanjiro.glb",
-      "url": "https://raw.githubusercontent.com/terri1982/demonslayer-webar/main/public/assets/characters/tanjiro.glb",
-      "source": "terri1982/demonslayer-webar (public/assets/characters/tanjiro.glb) — rigged + 22 anims, optimized to models/tanjiro.glb"
-    },
-    {
-      "id": "sanji",
-      "file": "models/sanji.glb",
-      "url": "https://raw.githubusercontent.com/ricky40043/web-party-games/main/frontend/public/character-models/sanji.glb",
-      "source": "ricky40043/web-party-games"
-    },
-    {
-      "id": "anya",
-      "file": "models/anya.glb",
-      "url": "https://raw.githubusercontent.com/ricky40043/web-party-games/main/frontend/public/character-models/anya.glb",
-      "source": "ricky40043/web-party-games"
-    },
-    {
-      "id": "rimuru",
-      "file": "models/rimuru.glb",
-      "url": "https://raw.githubusercontent.com/ricky40043/web-party-games/main/frontend/public/character-models/rimuru.glb",
-      "source": "ricky40043/web-party-games"
+      "id": "operator_f",
+      "file": "tmp/src/operator_f.glb",
+      "url": "https://raw.githubusercontent.com/NafisRayan/Animate-Rigged-Humanoid-No-Blender/main/test/human_female.glb",
+      "source": "Quaternius Universal Base Characters (Superhero_Female_FullBody) + Universal Animation Library 1+2 — CC0 — merged via NafisRayan/Animate-Rigged-Humanoid-No-Blender (test/human_female.glb); optimized to models/operator_f.glb"
     }
   ],
   "weapons_note": "v0.3 — أسلحة GLB حقيقية من Quaternius Ultimate Guns Pack (CC0) عبر مستودع Touhid-HZ/shooter-asset-library؛ تنزّلها workflow لـmodels/weapons/",
@@ -123,7 +63,7 @@
       "source": "Quaternius Ultimate Guns — Bayonet (CC0)"
     }
   ],
-  "props_note": "v0.4 — مجسمات ديكور CC0 لمستودع الشحن (Kenney + Quaternius عبر Touhid-HZ/shooter-asset-library)؛ تنزّلها workflow لـmodels/props/",
+  "props_note": "v0.4 — مجسمات ديكور CC0 لمستودع الشحن (Kenney + Quaternius عبر Touhid-HZ/shooter-asset-library)؛ تنزّلها workflow لـmodels/props/ — Kenney GLBs تشير لصور Textures/*.png غير موجودة بالمكتبة: fetch_assets يشيل روابط الخامة ويحطّ لون PBR مسطّح بدل الـ404.",
   "props": [
     {
       "id": "factory_box_large",

@@ -93,6 +93,7 @@
     var ctr = box.getCenter(new THREE.Vector3());
     scene3.position.x -= ctr.x; scene3.position.z -= ctr.z; scene3.position.y -= box.min.y;
     wrap.rotation.y = (def.yawFix || 0) * Math.PI / 180;
+    if (def.mScale) { wrap.scale.setScalar(def.mScale); wrap.updateMatrixWorld(true); }
     wrap.traverse(function (o) {
       if (o.isMesh || o.isSkinnedMesh) {
         o.frustumCulled = false; o.castShadow = false; o.receiveShadow = false;
@@ -111,19 +112,70 @@
     return wrap;
   }
 
+  // v0.5: خريطة الكليبات عبر AnimSys (idle/walk/run/sprint/jump/fall/land/crouch/shoot/death/hit/strafe/back)
   function mapClips(clips) {
-    function find(re, skip) { for (var i = 0; i < clips.length; i++) { var n = clips[i].name || ''; if (skip && skip.test(n)) continue; if (re.test(n)) return clips[i]; } return null; }
-    // v0.2: خريطة أنيميشن أوسع — idle / walk / run / attack(shoot) / fall / hit
-    var idle = find(/^idle$|idle|stand/i) || null;
-    var walk = find(/walk/i) || null;
-    var run = find(/run|jog|sprint|fast/i) || null;
-    var attack = find(/attack|shoot|fire|swing|slash|sword|punch|strike|throw|cast/i);
-    var fall = find(/fall|die|death/i);
-    var hit = find(/^hit$|hit|hurt|damage/i);
-    if (!idle) idle = clips[0] || null;
-    if (!run && walk) run = walk;
-    if (!walk && run) walk = run;
-    return { idle: idle, walk: walk, run: run, attack: attack, fall: fall, hit: hit, count: clips.length };
+    if (window.AnimSys && AnimSys.ownClipMap) return AnimSys.ownClipMap(clips);
+    function find(re) { for (var i = 0; i < clips.length; i++) { var n = clips[i].name || ''; if (re.test(n)) return clips[i]; } return null; }
+    var m = {
+      idle: find(/idle|stand/i) || clips[0] || null,
+      walk: find(/walk/i) || null,
+      run: find(/run|jog|sprint|fast/i) || null,
+      attack: find(/attack|shoot|fire|punch|swing|slash|strike/i),
+      death: find(/death|die|lose|fall/i),
+      hit: find(/^hit$|hit|hurt|damage/i)
+    };
+    if (!m.walk) m.walk = m.run; if (!m.run) m.run = m.walk;
+    m.shoot = m.attack; m.fall = m.death;
+    return m;
+  }
+  function clipCoverage(m) {
+    if (!m) return 0;
+    var need = ['idle', 'walk', 'run', 'shoot', 'death'], n = 0;
+    need.forEach(function (k) { if (m[k]) n++; });
+    return n;
+  }
+  // v0.5: تجهيز الأوبريتر — خوذة تكتيكية + سترة على عظام الهيكل (world-space ثم attach للعظمة)
+  function findBone(wrap, re) {
+    var found = null;
+    wrap.traverse(function (o) { if (!found && o.isBone && re.test(o.name || '')) found = o; });
+    return found;
+  }
+  function dressOperator(wrap, def) {
+    if (!def || def.dress === false) return;
+    try {
+      wrap.updateMatrixWorld(true);
+      var head = findBone(wrap, /(^|[_\s.])head([_\s.]|$)/i) || findBone(wrap, /head/i);
+      if (head) {
+        var hp = new THREE.Vector3(); head.getWorldPosition(hp);
+        var g = new THREE.Group();
+        var shellMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(def.helmet || '#2c333d'), roughness: 0.6, metalness: 0.25 });
+        var visorMat = new THREE.MeshStandardMaterial({ color: 0x10151c, roughness: 0.2, metalness: 0.7, emissive: 0x0a1622, emissiveIntensity: 0.45 });
+        var shell = new THREE.Mesh(new THREE.SphereGeometry(0.146, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), shellMat);
+        shell.scale.set(1.0, 1.06, 1.12); g.add(shell);
+        var visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.055, 0.06), visorMat);
+        visor.position.set(0, -0.005, 0.128); g.add(visor);
+        var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.15, 0.03, 14, 1, true), shellMat);
+        rim.position.set(0, -0.062, 0.01); rim.rotation.x = 0.12; g.add(rim);
+        g.position.set(hp.x, hp.y + 0.092, hp.z + 0.004);
+        g.updateMatrixWorld(true);
+        head.attach(g);
+      }
+      var chest = findBone(wrap, /spine2|upperchest|chest/i) || findBone(wrap, /spine/i);
+      if (chest) {
+        var cp = new THREE.Vector3(); chest.getWorldPosition(cp);
+        var vg = new THREE.Group();
+        var vestMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(def.vest || '#353d48'), roughness: 0.86, metalness: 0.05 });
+        var vest = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.42, 0.27), vestMat); vg.add(vest);
+        var pouchMat = new THREE.MeshStandardMaterial({ color: 0x1d2229, roughness: 0.92 });
+        [-0.12, 0, 0.12].forEach(function (px) {
+          var pch = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.06), pouchMat);
+          pch.position.set(px, -0.09, 0.155); vg.add(pch);
+        });
+        vg.position.set(cp.x, cp.y - 0.02, cp.z + 0.01);
+        vg.updateMatrixWorld(true);
+        chest.attach(vg);
+      }
+    } catch (e) { /* تجاهل */ }
   }
 
   function loadGLB(url) {
@@ -358,6 +410,7 @@
     var list = ROSTER.slice(), done = 0, total = list.length;
     function next() {
       if (!list.length) {
+        finalizeAnims();
         try { thumb.renderer.dispose(); if (thumb.renderer.forceContextLoss) thumb.renderer.forceContextLoss(); } catch (e) {}
         thumb.renderer = null;
         onAllLoaded(t0);
@@ -366,12 +419,13 @@
       var def = list.shift();
       loadGLB(def.url).then(function (gltf) {
         var wrap = prepModel(gltf.scene, def);
+        dressOperator(wrap, def);
         var clips = gltf.animations || [];
         var map = mapClips(clips);
         var mixer = new THREE.AnimationMixer(wrap);
         var actions = {};
         if (map.idle) { var a = mixer.clipAction(map.idle); a.play(); actions.idle = a; }
-        var asset = { ok: true, wrap: wrap, baseYaw: wrap.rotation.y, mixer: mixer, actions: actions, map: map, clips: clips, thumb: null, err: null, inUse: false };
+        var asset = { ok: true, wrap: wrap, baseYaw: wrap.rotation.y, mixer: mixer, actions: actions, map: map, clips: clips, thumb: null, err: null, inUse: false, coverage: clipCoverage(map), model: def.model || def.url };
         mixer.update(0.2);
         renderThumb(asset, def);
         G.assets[def.id] = asset;
@@ -392,6 +446,40 @@
     }
   }
 
+  // v0.5: لو شخصية ناقصة كليبات، اخبز الناقص من أول شخصية كاملة الكليبات (retarget عبر AnimSys.bakeClip)
+  function finalizeAnims() {
+    if (!window.AnimSys || !AnimSys.bakeClip) return;
+    var donor = null;
+    ROSTER.forEach(function (d) { var a = G.assets[d.id]; if (!donor && a && a.ok && clipCoverage(a.map) >= 4) donor = a; });
+    if (!donor) return;
+    var coreKeys = ['idle', 'walk', 'run', 'jump', 'fall', 'shoot', 'death', 'hit'];
+    ROSTER.forEach(function (d) {
+      var a = G.assets[d.id];
+      if (!a || !a.ok || a === donor) return;
+      var missing = coreKeys.filter(function (k) { return !a.map[k]; });
+      if (!missing.length) { a.retargeted = 0; return; }
+      try {
+        var dInfo = AnimSys.mapBones(donor.wrap);
+        var tInfo = AnimSys.mapBones(a.wrap);
+        var dp = donor.wrap.position.clone(), dq = donor.wrap.quaternion.clone();
+        var tp = a.wrap.position.clone(), tq = a.wrap.quaternion.clone();
+        donor.wrap.position.set(0, 0, 0); donor.wrap.quaternion.identity();
+        a.wrap.position.set(0, 0, 0); a.wrap.quaternion.identity();
+        donor.wrap.updateMatrixWorld(true); a.wrap.updateMatrixWorld(true);
+        var baked = 0;
+        missing.forEach(function (k) {
+          var src = donor.map[k] || (k === 'fall' ? (donor.map.death || donor.map.fall) : null);
+          if (!src) return;
+          var bc = AnimSys.bakeClip('rt_' + k + '_' + d.id, src, donor.wrap, dInfo, a.wrap, tInfo, { fps: 24 });
+          if (bc) { a.map[k] = bc; a.clips.push(bc); baked++; }
+        });
+        donor.wrap.position.copy(dp); donor.wrap.quaternion.copy(dq);
+        a.wrap.position.copy(tp); a.wrap.quaternion.copy(tq);
+        a.retargeted = baked;
+      } catch (e) { a.retargeted = 0; }
+    });
+  }
+
   function onAllLoaded(t0) {
     G.loadMs = Date.now() - t0;
     G.loaded = true;
@@ -399,7 +487,7 @@
     G.screen = 'lobby';
     $('loading').classList.add('hidden');
     $('lobby').classList.remove('hidden');
-    G.lineup[0][0] = ROSTER.some(function (d) { return d.id === 'gojo' && G.assets[d.id] && G.assets[d.id].ok; }) ? 'gojo' : (ROSTER.filter(function (d) { return G.assets[d.id] && G.assets[d.id].ok; })[0] || ROSTER[0]).id;
+    G.lineup[0][0] = (ROSTER.filter(function (d) { return G.assets[d.id] && G.assets[d.id].ok; })[0] || ROSTER[0]).id;
     shuffleLineup(true);
     preview(G.lineup[0][0]);
     setupLobbyCamera();
@@ -415,6 +503,7 @@
     function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     shuffle(pool);
     if (hero) pool = [hero].concat(pool.filter(function (id) { return id !== hero; }));
+    if (pool.length && pool.length < 6) { var base = pool.slice(); while (pool.length < 6) pool.push(base[pool.length % base.length]); }
     G.lineup[0][0] = pool[0];
     G.lineup[0][1] = pool[1]; G.lineup[0][2] = pool[2];
     G.lineup[1][0] = pool[3]; G.lineup[1][1] = pool[4]; G.lineup[1][2] = pool[5];
@@ -714,15 +803,7 @@
   //  اللاعب والبوتات
   // =====================================================================
   function modsFor(def) {
-    var m = { speed: def.speed || 1, hp: def.hp || 100, hitScale: def.hitScale || 1, reloadMul: 1, spreadMul: 1, recoilMul: 1, reserveMul: 1, jumpMul: 1, swapMul: 1 };
-    if (def.id === 'zoro') m.reloadMul = 0.75;
-    if (def.id === 'gojo') m.spreadMul = 0.7;
-    if (def.id === 'sukuna') m.reserveMul = 1.5;
-    if (def.id === 'goku') m.jumpMul = 1.2;
-    if (def.id === 'vegeta') m.recoilMul = 0.7;
-    if (def.id === 'tanjiro') { m.reloadMul = 0.8; m.swapMul = 0.6; }
-    if (def.id === 'sanji') m.speed = 1.18;
-    if (def.id === 'rimuru') m.reloadMul = 0.85;
+    var m = { speed: def.speed || 1, hp: def.hp || 100, hitScale: def.hitScale || 1, reloadMul: def.reloadMul || 1, spreadMul: def.spreadMul || 1, recoilMul: def.recoilMul || 1, reserveMul: def.reserveMul || 1, jumpMul: def.jumpMul || 1, swapMul: def.swapMul || 1 };
     return m;
   }
 
@@ -747,7 +828,7 @@
       id: 'player', team: 0, isPlayer: true, def: def, mods: mods, slot: 0,
       pos: new THREE.Vector3(), yaw: 0, pitch: 0, vy: 0, grounded: true, moving: false,
       hp: mods.hp, maxHp: mods.hp, alive: true,
-      weapons: weapons, cur: 0, ammo: makeAmmo(weapons, def.id === 'sukuna' ? 1.5 : 1),
+      weapons: weapons, cur: 0, ammo: makeAmmo(weapons, mods.reserveMul),
       fireCD: 0, reloading: 0, reloadTotal: 1, bloom: 0, recoilP: 0, recoilY: 0,
       ads: 0, adsHeld: false, bobT: 0, stepT: 0, swapT: 0, swapTotal: 0.25,
       gunKick: 0, gunRot: 0, hitT: 0, hurtT: 0, kills: 0, deaths: 0, heads: 0, shots: 0, hits: 0,
@@ -773,7 +854,7 @@
       id: id + '_' + team + '_' + slot, def: def, team: team, slot: slot, isPlayer: false, mods: mods,
       pos: new THREE.Vector3(), yaw: team === 0 ? Math.PI : 0, vy: 0,
       hp: mods.hp, maxHp: mods.hp, alive: true,
-      weaponId: wid, ammo: makeAmmo([wid], def.id === 'sukuna' ? 1.5 : 1), mag: w.mag, reserve: Math.round((w.reserve || 0) * (def.id === 'sukuna' ? 1.5 : 1)),
+      weaponId: wid, ammo: makeAmmo([wid], mods.reserveMul), mag: w.mag, reserve: Math.round((w.reserve || 0) * mods.reserveMul),
       fireCD: rand(0.3, 0.8), reloadT: 0, reloadTotal: 1,
       target: null, thinkT: 0, navIdx: -1, navT: 0, stuckT: 0, lastX: 0, lastZ: 0,
       strafeDir: Math.random() < 0.5 ? 1 : -1, strafeT: rand(0.8, 2.0),
@@ -786,9 +867,15 @@
       money: START_MONEY, armor: 0, nades: { he: 0, flash: 0 }, defaultWeapon: wid, homeX: 0, homeZ: 0,
       hasBomb: false, plantT: 0, defuseT: 0, bombSite: null, blindT: 0, nadeCD: rand(4, 9),
       gunGroup: null, flashMesh: null, lod: 0, animRate: 0,
-      vx: 0, vz: 0, moveFrac: 0
+      vx: 0, vz: 0, moveFrac: 0,
+      // v0.5: AnimSys + CharCtl
+      anim: null, ctl: null, fellByAnim: false
     };
     f.mag = f.ammo[wid].mag; f.reserve = f.ammo[wid].reserve;
+    if (a && a.ok && window.AnimSys && AnimSys.createChar) {
+      try { f.anim = AnimSys.createChar(f.wrap, a.map); f.mixer = f.anim.mixer; } catch (e) { f.anim = null; }
+    }
+    if (window.CharCtl) f.ctl = CharCtl.create(world, { run: 3.7 * def.speed, sprint: 5.0 * def.speed, walk: 1.9 * def.speed, crouchSpeed: 1.5 });
     attachBotGun(f);
     return f;
   }
@@ -991,7 +1078,7 @@
     var w = WEAPONS[wid];
     if (!w) return;
     b.weaponId = wid;
-    b.ammo[wid] = { mag: w.mag, reserve: Math.round((w.reserve || 0) * (b.def.id === 'sukuna' ? 1.5 : 1)), maxMag: w.mag };
+    b.ammo[wid] = { mag: w.mag, reserve: Math.round((w.reserve || 0) * (b.mods.reserveMul || 1)), maxMag: w.mag };
     b.mag = b.ammo[wid].mag; b.reserve = b.ammo[wid].reserve;
     // بدّل شكل السلاح باليد
     if (b.gunGroup && b.gunGroup.parentNode) { b.gunGroup.parentNode.removeChild(b.gunGroup); }
@@ -1042,11 +1129,13 @@
       if (f.isPlayer) {
         f.yaw = sp.yaw; f.pitch = 0; f.vy = 0; f.grounded = true;
         f.vx = 0; f.vz = 0; f.coyote = 0; f.landDip = 0; f.tilt = 0; f.viewY = f.pos.y; f.moveFrac = 0;
+        f.crouching = false;
+        if (window.CharCtl) { f.ctl = CharCtl.create(world, { run: BASE_SPEED * f.mods.speed, sprint: 6.2 * f.mods.speed, walk: 2.2, crouchSpeed: 1.9 }); f.ctl.teleport(sp.x, 0, sp.z); }
         f.hp = f.maxHp; f.cur = 0; f.reloading = 0; f.fireCD = 0; f.bloom = 0; f.recoilP = 0; f.recoilY = 0; f.ads = 0; f.swapT = 0; f.gunKick = 0;
         f.weapons.forEach(function (wid) {
           var w = WEAPONS[wid];
           if (w.melee || !f.ammo[wid]) return;
-          f.ammo[wid].mag = w.mag; f.ammo[wid].reserve = Math.round(w.reserve * (f.def.id === 'sukuna' ? 1.5 : 1));
+          f.ammo[wid].mag = w.mag; f.ammo[wid].reserve = Math.round(w.reserve * (f.mods.reserveMul || 1));
         });
         f.scoped = false;
         camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ';
@@ -1056,11 +1145,12 @@
       } else {
         f.yaw = f.team === 0 ? Math.PI : 0;
         f.pos.y = 0; f.hp = f.maxHp; f.mag = f.ammo[f.weaponId].mag;
-        f.reserve = Math.round((WEAPONS[f.weaponId].reserve || 0) * (f.def.id === 'sukuna' ? 1.5 : 1));
+        f.reserve = Math.round((WEAPONS[f.weaponId].reserve || 0) * (f.mods.reserveMul || 1));
         f.reloadT = 0; f.fireCD = rand(0.3, 0.8); f.target = null; f.thinkT = rand(0, 0.2); f.reactT = rand(0.2, 0.5);
         f.burstLeft = 3; f.burstPause = 0; f.navIdx = -1; f.navT = 0; f.stuckT = 0; f.curAct = null; f.attackT = 0;
         f.vx = 0; f.vz = 0; f.moveFrac = 0;
         f.homeX = sp.x; f.homeZ = sp.z; f.bombSite = null;
+        if (f.ctl) f.ctl.teleport(sp.x, 0, sp.z);
         if (f.wrap) {
           f.wrap.visible = true; f.wrap.rotation.x = 0; f.wrap.rotation.z = 0;
           f.wrap.position.set(f.pos.x, 0, f.pos.z);
@@ -1068,9 +1158,9 @@
           f.wrap.traverse(function (o) { if (o.isMesh || o.isSkinnedMesh) { o.visible = true; } });
         }
         if (f.gunGroup) f.gunGroup.visible = true;
-        if (f.mixer) { f.mixer.stopAllAction(); f.mixer.update(0.01); }
-        f.curAct = null;
-        setBotAction(f, 'idle');
+        if (f.anim) { f.anim.reset(); }
+        else { if (f.mixer) { f.mixer.stopAllAction(); f.mixer.update(0.01); } setBotAction(f, 'idle'); }
+        f.curAct = 'idle';
         if (f.hpSprite) { f.hpSprite.visible = true; drawHpSprite(f); f.hpSprite.position.set(f.pos.x, 2.1, f.pos.z); }
       }
     });
@@ -1780,13 +1870,16 @@
       victim.deadT = 0;
       if (victim.hpSprite) victim.hpSprite.visible = false;
       if (victim.gunGroup) victim.gunGroup.visible = false;
-      // أنيميشن الوقوع إن وجد
-      if (victim.mixer && victim.animMap && victim.animMap.fall) {
+      // v0.5: أنيميشن الموت (AnimSys) أو وقوع برمجي
+      if (victim.anim && victim.anim.has('death')) {
+        try { victim.anim.set('death', 0, 0.016); victim.curAct = 'death'; victim.fellByAnim = true; }
+        catch (e) { victim.fellByAnim = false; }
+      } else if (victim.mixer && victim.animMap && victim.animMap.death) {
         try {
           if (victim.curAct && victim.actions[victim.curAct]) victim.actions[victim.curAct].fadeOut(0.1);
-          var fa = victim.mixer.clipAction(victim.animMap.fall);
+          var fa = victim.mixer.clipAction(victim.animMap.death);
           fa.reset(); fa.setLoop(THREE.LoopOnce); fa.clampWhenFinished = true; fa.fadeIn(0.08); fa.play();
-          victim.actions.fall = fa; victim.curAct = 'fall'; victim.fellByAnim = true;
+          victim.actions.death = fa; victim.curAct = 'death'; victim.fellByAnim = true;
         } catch (e) { victim.fellByAnim = false; }
       }
     }
@@ -1835,8 +1928,9 @@
   // =====================================================================
   var input = {
     keys: {}, joyX: 0, joyY: 0, joyId: null, lookId: null, lookX: 0, lookY: 0,
-    fireHeld: false, fireEdge: false, adsHeld: false, jumpEdge: false, locked: false,
-    actHeld: false
+    fireHeld: false, fireEdge: false, adsHeld: false, jumpEdge: false, jumpHeld: false, locked: false,
+    actHeld: false, sprintHeld: false, crouchHeld: false, btnSprint: false, btnCrouch: false,
+    testMoveX: 0, testMoveZ: 0, testSprint: false, testCrouch: false
   };
 
   function updatePlayer(dt) {
@@ -1866,63 +1960,38 @@
     var adsT = p.adsHeld && p.reloading <= 0 ? 1 : 0;
     p.ads = lerp(p.ads, adsT, 1 - Math.exp(-12 * dt));
 
-    var speed = BASE_SPEED * p.mods.speed * (p.ads > 0.5 ? 0.6 : 1);
+    // v0.5: كونترولر اللاعب (CharCtl) — تسارع/تباطؤ/قفز/سبرنت/انحناء/درج ومنحدرات
+    if (!p.ctl) p.ctl = CharCtl.create(world, { run: BASE_SPEED * p.mods.speed, sprint: 6.2 * p.mods.speed, walk: 2.2, crouchSpeed: 1.9 });
     var fwdX = -Math.sin(p.yaw), fwdZ = -Math.cos(p.yaw);
     var rgtX = Math.cos(p.yaw), rgtZ = -Math.sin(p.yaw);
-    // v0.3: فيزياء حركة — تسارع/تباطؤ فعلي (مو سرعة فورية)
-    var tvx = 0, tvz = 0;
-    if (p.moving) { tvx = (fwdX * mz + rgtX * mx) * speed; tvz = (fwdZ * mz + rgtZ * mx) * speed; }
-    var accel = p.grounded ? 42 : 10;
-    var decel = p.grounded ? 32 : 2.4;
-    var kv = 1 - Math.exp(-(p.moving ? accel : decel) * dt);
-    p.vx += (tvx - p.vx) * kv;
-    p.vz += (tvz - p.vz) * kv;
-    var speedNow = Math.sqrt(p.vx * p.vx + p.vz * p.vz);
-    if (speedNow > 0.03) {
-      var oX = p.pos.x, oZ = p.pos.z;
-      var dx = p.vx * dt, dz = p.vz * dt;
-      moveBody(p, dx, dz);
-      // اصطدام بحاوية/جدار: بلّط السرعة بالمحور المسدود
-      if (Math.abs(dx) > 0.0005 && Math.abs(p.pos.x - oX) < Math.abs(dx) * 0.25) p.vx *= 0.15;
-      if (Math.abs(dz) > 0.0005 && Math.abs(p.pos.z - oZ) < Math.abs(dz) * 0.25) p.vz *= 0.15;
+    var wwx = fwdX * mz + rgtX * mx, wwz = fwdZ * mz + rgtZ * mx;
+    var wmag = Math.min(1, ml);
+    var tmx = input.testMoveX || 0, tmz = input.testMoveZ || 0;
+    if (tmx || tmz) { wwx = fwdX * tmz + rgtX * tmx; wwz = fwdZ * tmz + rgtZ * tmx; wmag = Math.min(1, Math.sqrt(tmx * tmx + tmz * tmz)); }
+    var sprintOn = input.sprintHeld || input.btnSprint || input.testSprint || input.keys['ShiftLeft'] || input.keys['ShiftRight'];
+    var crouchOn = input.crouchHeld || input.btnCrouch || input.testCrouch || input.keys['KeyC'] || input.keys['ControlLeft'];
+    var jEdge = input.jumpEdge; input.jumpEdge = false;
+    var ctl = p.ctl, wasGrounded = ctl.grounded;
+    ctl.cfg.run = BASE_SPEED * p.mods.speed; ctl.cfg.sprint = 6.2 * p.mods.speed; ctl.cfg.walk = 2.2;
+    ctl.update(dt, { mx: wwx, mz: wwz, mag: wmag, sprint: sprintOn && p.ads < 0.5, crouch: crouchOn, jump: jEdge, jumpHeld: !!input.jumpHeld, jumpMul: p.mods.jumpMul, speedMul: (p.ads > 0.5 ? 0.62 : 1) });
+    if (jEdge && ctl.vy > 5 && window.Sfx) Sfx.jump();
+    p.pos.x = ctl.x; p.pos.y = ctl.y; p.pos.z = ctl.z;
+    p.vx = ctl.vx; p.vz = ctl.vz; p.vy = ctl.vy;
+    p.grounded = ctl.grounded; p.crouching = ctl.crouching;
+    p.moveFrac = clamp(ctl.speed / Math.max(0.1, BASE_SPEED * p.mods.speed), 0, 1.25);
+    if (!wasGrounded && ctl.grounded && ctl.landImpact > 0.35) {
+      p.landDip = Math.min(0.24, 0.05 + ctl.landImpact * 0.02);
+      if (window.Sfx) Sfx.land();
     }
-    p.moveFrac = clamp(speedNow / Math.max(0.1, BASE_SPEED * p.mods.speed), 0, 1.25);
+    var speedNow = ctl.speed;
     if (p.grounded && p.moveFrac > 0.12) {
       p.bobT += dt * (4.4 + speedNow * 1.4);
       p.stepT += dt * speedNow;
       if (p.stepT > 2.2) { p.stepT = 0; if (window.Sfx) Sfx.step(); }
     }
-    // أرض وجذب
-    var g = groundSnap(p);
-    if (p.grounded) {
-      if (p.pos.y < g - 0.01 && g - p.pos.y <= world.STEP + 0.06) p.pos.y = g;
-      else if (p.pos.y > g + 0.02) p.grounded = false;
-      if (p.pos.y < g) p.pos.y = g;
-    }
-    // coyote time للقفز
-    if (p.grounded) p.coyote = 0.1; else p.coyote = Math.max(0, p.coyote - dt);
-    if (input.jumpEdge && (p.grounded || p.coyote > 0)) {
-      p.vy = JUMP_V * p.mods.jumpMul; p.grounded = false; p.coyote = 0;
-      if (window.Sfx) Sfx.jump();
-    }
-    input.jumpEdge = false;
-    if (!p.grounded) {
-      p.vy -= (p.vy > 0 ? GRAV * 0.9 : GRAV * 1.2) * dt;
-      p.pos.y += p.vy * dt;
-      if (p.pos.y <= g) {
-        var impact = -p.vy;
-        p.pos.y = g; p.vy = 0; p.grounded = true;
-        if (impact > 3.2) {
-          p.landDip = Math.min(0.24, impact * 0.02);
-          if (window.Sfx) Sfx.land();
-        }
-      }
-    }
     p.landDip = lerp(p.landDip || 0, 0, 1 - Math.exp(-9 * dt));
-    // تنعيم ارتفاع الكاميرا (صعود الدرج/الصناديق بلا نطة)
     if (p.viewY === undefined || Math.abs(p.viewY - p.pos.y) > 1.2) p.viewY = p.pos.y;
     p.viewY = lerp(p.viewY, p.pos.y, 1 - Math.exp(-(p.grounded ? 22 : 60) * dt));
-    // ميل الكاميرا مع الحركة الجانبية
     var tiltTarget = -mx * 0.024 * p.moveFrac * (p.grounded ? 1 : 0.4);
     p.tilt = lerp(p.tilt || 0, tiltTarget, 1 - Math.exp(-9 * dt));
 
@@ -2018,7 +2087,7 @@
     var mv = p.moveFrac === undefined ? (p.moving && p.grounded ? 1 : 0) : p.moveFrac;
     var bob = p.grounded ? Math.sin(p.bobT) * 0.026 * clamp(mv, 0, 1) : 0;
     var bobSide = p.grounded ? Math.cos(p.bobT * 0.5) * 0.014 * clamp(mv, 0, 1) : 0;
-    var baseY = (p.viewY !== undefined ? p.viewY : p.pos.y) + EYE - (p.landDip || 0) + bob;
+    var baseY = (p.viewY !== undefined ? p.viewY : p.pos.y) + (p.crouching ? 1.12 : EYE) - (p.landDip || 0) + bob;
     camera.position.set(p.pos.x, baseY, p.pos.z);
     camera.rotation.order = 'YXZ';
     camera.rotation.set(p.pitch, p.yaw, p.tilt || 0);
@@ -2177,7 +2246,7 @@
     var len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
     dx /= len; dy /= len; dz /= len;
     var blindMul = b.blindT > 0 ? 3.2 : 1;
-    var errRad = (0.055 + len * 0.0013 + (b.moving ? 0.02 : 0)) * (w.id === 'sniper' ? 0.6 : 1) * (b.def.id === 'gojo' ? 0.85 : 1) * D.err * blindMul;
+    var errRad = (0.055 + len * 0.0013 + (b.moving ? 0.02 : 0)) * (w.id === 'sniper' ? 0.6 : 1) * (b.mods.spreadMul || 1) * D.err * blindMul;
     var pellets = w.pellets || 1;
     for (var i = 0; i < pellets; i++) {
       var ex = (Math.random() - 0.5) * 2 * errRad, ey = (Math.random() - 0.5) * 2 * errRad * 0.7, ez = (Math.random() - 0.5) * 2 * errRad;
@@ -2221,7 +2290,8 @@
         wrap.rotation.x = -k * 1.42;
         wrap.position.set(b.pos.x, b.pos.y + 0.05 * k, b.pos.z);
       }
-      if (b.mixer && b.fellByAnim) { b.mixer.update(dt); }
+      if (b.anim && b.fellByAnim) b.anim.updateOnly(dt);
+      else if (b.mixer && b.fellByAnim) { b.mixer.update(dt); }
       return;
     }
     if (b.blindT > 0) b.blindT = Math.max(0, b.blindT - dt);
@@ -2386,23 +2456,17 @@
       if (b.reloadT <= 0 && b.mag < w.mag * 0.4 && b.reserve > 0) { b.reloadTotal = w.reload * D.reloadMul; b.reloadT = w.reload * D.reloadMul; }
       b.plantT = 0; b.defuseT = 0;
     }
-    // v0.3: حركة البوتات — تسارع/تباطؤ ناعم + التصاق بالحاويات
+    // v0.5: كونترولر البوت (CharCtl) — نفس فيزيكيات اللاعب (تسارع/تبادل/درج/منحدرات/تصادم)
     var wantMove = moving && (!!mvx || !!mvz);
     b.moving = wantMove;
-    var sp = 3.7 * b.def.speed * D.speed * (b.reloadT > 0 ? 0.8 : 1);
-    var tvx = wantMove ? mvx * sp : 0, tvz = wantMove ? mvz * sp : 0;
-    var bk = 1 - Math.exp(-(wantMove ? 8.5 : 11) * dt);
-    b.vx = (b.vx || 0) + (tvx - (b.vx || 0)) * bk;
-    b.vz = (b.vz || 0) + (tvz - (b.vz || 0)) * bk;
-    var bsp = Math.sqrt(b.vx * b.vx + b.vz * b.vz);
-    b.moveFrac = clamp(bsp / Math.max(0.1, 3.7 * b.def.speed * D.speed), 0, 1.1);
-    if (bsp > 0.04) {
-      var bx0 = b.pos.x, bz0 = b.pos.z;
-      moveBody(b, b.vx * dt, b.vz * dt);
-      if (Math.abs(b.vx * dt) > 0.0005 && Math.abs(b.pos.x - bx0) < Math.abs(b.vx * dt) * 0.25) b.vx *= 0.15;
-      if (Math.abs(b.vz * dt) > 0.0005 && Math.abs(b.pos.z - bz0) < Math.abs(b.vz * dt) * 0.25) b.vz *= 0.15;
-      b.pos.y = groundSnap(b);
-    }
+    if (!b.ctl) b.ctl = CharCtl.create(world, { run: 3.7 * b.def.speed, sprint: 5.0 * b.def.speed, walk: 1.9 * b.def.speed, crouchSpeed: 1.5 });
+    b.ctl.cfg.run = 3.7 * b.def.speed * D.speed;
+    b.ctl.cfg.sprint = 5.0 * b.def.speed * D.speed;
+    b.ctl.cfg.walk = 1.9 * b.def.speed * D.speed;
+    b.ctl.update(dt, { mx: wantMove ? mvx : 0, mz: wantMove ? mvz : 0, mag: wantMove ? 1 : 0, sprint: false, crouch: false });
+    b.pos.x = b.ctl.x; b.pos.y = b.ctl.y; b.pos.z = b.ctl.z;
+    b.vx = b.ctl.vx; b.vz = b.ctl.vz;
+    b.moveFrac = clamp(b.ctl.speed / Math.max(0.1, 3.7 * b.def.speed * D.speed), 0, 1.1);
 
     // ---------- تحديث الموديل (LOD للبعيد) ----------
     var pdx = b.pos.x - G.player.pos.x, pdz = b.pos.z - G.player.pos.z;
@@ -2412,31 +2476,39 @@
       wrap.rotation.y = (b.baseYaw || 0) + b.yaw;
       var far = pd2 > 26 * 26;
       var veryFar = pd2 > 40 * 40;
-      if (b.mixer) {
+      if (b.anim) {
+        // v0.5: اختيار حالة الأنيميشن حسب السرعة / الهواء / الإطلاق / الـstrafe
+        var stName = 'idle';
+        var bSpd = b.ctl ? b.ctl.speed : 0;
+        if (b.attackT > 0) stName = 'shoot';
+        else if (b.ctl && !b.ctl.grounded) stName = (b.ctl.vy > 0.4 ? 'jump' : 'fall');
+        else if (bSpd > 0.22) {
+          var fx = Math.sin(b.yaw), fz = Math.cos(b.yaw);
+          var rx = Math.cos(b.yaw), rz = -Math.sin(b.yaw);
+          var fdot = b.vx * fx + b.vz * fz;
+          var rdot = b.vx * rx + b.vz * rz;
+          if (Math.abs(rdot) > Math.abs(fdot) * 1.15 && b.anim.has(rdot > 0 ? 'strafeR' : 'strafeL')) stName = rdot > 0 ? 'strafeR' : 'strafeL';
+          else if (fdot < -0.2) stName = 'back';
+          else if (bSpd > 4.7) stName = 'sprint';
+          else if (bSpd > 2.5) stName = 'run';
+          else stName = 'walk';
+        }
+        if (b.ctl && b.ctl.crouching) stName = (bSpd > 0.22 ? 'crouchWalk' : 'crouch');
+        var lodDiv = veryFar ? 3 : (far ? 2 : 1);
+        b.lod = (b.lod + 1) % lodDiv;
+        if (b.lod === 0) b.anim.set(stName, bSpd, dt * lodDiv);
+        else b.anim.updateOnly(dt);
+        b.curAct = b.anim.current;
+      } else if (b.mixer) {
         if (b.attackT > 0 && b.animMap.attack) setBotAction(b, 'attack');
         else if (b.moving) setBotAction(b, b.animMap.run ? 'run' : (b.animMap.walk ? 'walk' : 'idle'));
         else setBotAction(b, 'idle');
-        // LOD: حرّك الأنيميشن كل إطار قريب، وكل ٣ إطارات بعيد
-        if (veryFar) {
-          b.lod = (b.lod + 1) % 3;
-          if (b.lod === 0) b.mixer.update(dt * 3);
-        } else if (far) {
-          b.lod = (b.lod + 1) % 2;
-          if (b.lod === 0) b.mixer.update(dt * 2);
-        } else b.mixer.update(dt);
-        // سرعة كليب المشي حسب الحركة الفعلية
-        var act = b.actions && b.actions[b.curAct];
-        if (act && (b.curAct === 'run' || b.curAct === 'walk')) {
-          var mf = b.moveFrac === undefined ? (b.moving ? 1 : 0) : b.moveFrac;
-          act.timeScale = clamp(0.35 + mf * 0.95, 0.35, 1.5);
-        }
+        b.mixer.update(dt);
       }
       // حركة برمجية إذا ما في كليب مشي
-      if (!b.animMap.run && !b.animMap.walk && b.moving) {
+      if (!b.anim && !b.animMap.run && !b.animMap.walk && b.moving) {
         b.walkT = (b.walkT || 0) + dt * 11;
         wrap.position.y = b.pos.y + Math.abs(Math.sin(b.walkT)) * 0.06;
-      } else if (!b.animMap.run && !b.animMap.walk) {
-        wrap.position.y = b.pos.y + Math.sin((performance.now() + b.slot * 500) * 0.0022) * 0.012;
       }
       // السلاح باليد: كيك عند الإطلاق
       if (b.gunGroup) {
@@ -2506,7 +2578,7 @@
       }
       if (G.phase === 'live') {
         updatePlayer(dt);
-        for (var i = 0; i < G.fighters.length; i++) if (!G.fighters[i].isPlayer) updateBot(G.fighters[i], dt);
+        if (!G.botsFrozen) for (var i = 0; i < G.fighters.length; i++) if (!G.fighters[i].isPlayer) updateBot(G.fighters[i], dt);
         updateBomb(dt);
         updateGrenades(dt);
         updateFx(dt);
@@ -2565,7 +2637,7 @@
     window.addEventListener('keydown', function (e) {
       if (G.screen !== 'match') return;
       input.keys[e.code] = true;
-      if (e.code === 'Space') { input.jumpEdge = true; e.preventDefault(); }
+      if (e.code === 'Space') { input.jumpEdge = true; input.jumpHeld = true; e.preventDefault(); }
       if (e.code === 'KeyR') startReload();
       if (e.code === 'Digit1') swapWeapon(1);
       if (e.code === 'Digit2') swapWeapon(2);
@@ -2577,7 +2649,7 @@
       if (e.code === 'Tab') { e.preventDefault(); toggleBoard(); }
       if (e.code === 'Escape' && G.phase !== 'matchEnd') togglePause(true);
     });
-    window.addEventListener('keyup', function (e) { input.keys[e.code] = false; if (e.code === 'KeyE') input.actHeld = false; });
+    window.addEventListener('keyup', function (e) { input.keys[e.code] = false; if (e.code === 'KeyE') input.actHeld = false; if (e.code === 'Space') input.jumpHeld = false; });
 
     // ---- ماوس (حاسوب) ----
     canvas.addEventListener('mousedown', function (e) {
@@ -2661,7 +2733,9 @@
     }
     holdBtn($('fireBtn'), function () { if (window.Sfx) Sfx.init(); input.fireHeld = true; input.fireEdge = true; $('fireBtn').classList.add('on'); }, function () { input.fireHeld = false; $('fireBtn').classList.remove('on'); });
     holdBtn($('adsBtn'), function () { input.adsHeld = true; }, function () { input.adsHeld = false; });
-    holdBtn($('jumpBtn'), function () { input.jumpEdge = true; });
+    holdBtn($('jumpBtn'), function () { input.jumpEdge = true; input.jumpHeld = true; }, function () { input.jumpHeld = false; });
+    if ($('sprintBtn')) holdBtn($('sprintBtn'), function () { input.btnSprint = true; $('sprintBtn').classList.add('on'); }, function () { input.btnSprint = false; $('sprintBtn').classList.remove('on'); });
+    if ($('crouchBtn')) holdBtn($('crouchBtn'), function () { input.btnCrouch = true; $('crouchBtn').classList.add('on'); }, function () { input.btnCrouch = false; $('crouchBtn').classList.remove('on'); });
     holdBtn($('reloadBtn'), function () { startReload(); });
     holdBtn($('swapBtn'), function () { swapWeapon('next'); });
     // v0.2
@@ -2786,7 +2860,7 @@
     get loaded() { return G.loaded; },
     get loadMs() { return G.loadMs; },
     get errors() { return G.errors; },
-    get roster() { return ROSTER.map(function (d) { var a = G.assets[d.id] || {}; return { id: d.id, ar: d.ar, en: d.en, ok: !!a.ok, err: a.err || null, thumb: a.thumb || null, weapon: d.weapon, speed: d.speed, hp: d.hp }; }); },
+    get roster() { return ROSTER.map(function (d) { var a = G.assets[d.id] || {}; return { id: d.id, ar: d.ar, en: d.en, ok: !!a.ok, err: a.err || null, thumb: a.thumb || null, weapon: d.weapon, speed: d.speed, hp: d.hp, model: d.model, coverage: a.coverage || 0, retargeted: a.retargeted || 0 }; }); },
     get lineup() { return JSON.parse(JSON.stringify(G.lineup)); },
     get anims() {
       var out = {};
@@ -2794,7 +2868,8 @@
         var a = G.assets[d.id];
         if (!a || !a.ok) { out[d.id] = null; return; }
         var m = a.map || {};
-        out[d.id] = { clips: (a.clips || []).length, idle: !!m.idle, walk: !!m.walk, run: !!m.run, attack: !!m.attack, fall: !!m.fall, names: (a.clips || []).map(function (c) { return c.name; }) };
+        var has = {}; ['idle', 'walk', 'run', 'sprint', 'jump', 'fall', 'land', 'crouch', 'crouchWalk', 'shoot', 'aim', 'reload', 'death', 'hit', 'melee', 'strafeL', 'strafeR', 'back'].forEach(function (k) { has[k] = !!m[k]; });
+        out[d.id] = { clips: (a.clips || []).length, idle: !!m.idle, walk: !!m.walk, run: !!m.run, attack: !!m.attack, fall: !!m.fall, death: !!m.death, shoot: !!m.shoot, states: has, names: (a.clips || []).map(function (c) { return c.name; }) };
       });
       return out;
     },
@@ -2804,7 +2879,25 @@
       shuffle: function () { shuffleLineup(true); preview(G.lineup[0][0]); },
       start: function () { startMatch(); },
       look: function (yaw, pitch) { if (G.player) { G.player.yaw = yaw; G.player.pitch = pitch || 0; if (G.player.alive) updateCameraFromPlayer(0, 0, true); } },
-      teleport: function (x, z, yaw) { if (G.player) { G.player.pos.set(x, 0, z); if (yaw !== undefined) G.player.yaw = yaw; } },
+      teleport: function (x, z, yaw) { if (G.player) { G.player.pos.set(x, 0, z); if (G.player.ctl) G.player.ctl.teleport(x, 0, z); if (yaw !== undefined) G.player.yaw = yaw; if (G.player.alive) updateCameraFromPlayer(0, 0, true); } },
+      setMove: function (x, z, sprint, crouch) { input.testMoveX = x || 0; input.testMoveZ = z || 0; if (sprint !== undefined) input.testSprint = !!sprint; if (crouch !== undefined) input.testCrouch = !!crouch; },
+      stopMove: function () { input.testMoveX = 0; input.testMoveZ = 0; input.testSprint = false; input.testCrouch = false; },
+      jumpHold: function (v) { input.jumpHeld = !!v; },
+      heal: function () { if (G.player) { G.player.hp = G.player.maxHp; } },
+      freezeBots: function (v) { G.botsFrozen = !!v; },
+      setTimeLeft: function (t) { G.timeLeft = t; },
+      charState: function () {
+        var p = G.player; if (!p || !p.ctl) return null;
+        var c = p.ctl;
+        return { x: +c.x.toFixed(2), y: +c.y.toFixed(2), z: +c.z.toFixed(2), vx: +c.vx.toFixed(2), vz: +c.vz.toFixed(2), vy: +c.vy.toFixed(2), speed: +c.speed.toFixed(2), grounded: c.grounded, crouching: c.crouching, airTime: +c.airTime.toFixed(2), hitWall: c.hitWall, groundY: +c.groundY.toFixed(2) };
+      },
+      botsState: function () {
+        return G.fighters.filter(function (f) { return !f.isPlayer; }).map(function (f) {
+          return { id: f.id, ar: f.def.ar, anim: f.anim ? f.anim.current : (f.curAct || null), speed: f.ctl ? +f.ctl.speed.toFixed(2) : 0, x: +f.pos.x.toFixed(2), y: +f.pos.y.toFixed(2), z: +f.pos.z.toFixed(2), grounded: f.ctl ? f.ctl.grounded : true, alive: f.alive, hasAnim: !!f.anim, states: f.anim ? Object.keys(f.anim.actions) : [] };
+        });
+      },
+      setBotPos: function (i, x, z) { var b = G.fighters.filter(function (f) { return !f.isPlayer; })[i]; if (b) { b.pos.set(x, 0, z); if (b.ctl) b.ctl.teleport(x, 0, z); } },
+      worldInfo: function () { return { ramps: world.ramps ? world.ramps.length : 0, testArea: world.testArea || null }; },
       killTeam: function (team) { G.fighters.forEach(function (f) { if (f.team === team && f.alive) { f.hp = 1; damageFighter(f, 5, G.player, false, 'rifle'); } }); },
       hurtPlayer: function (n) { if (G.player && G.player.alive) damageFighter(G.player, n, null, false, 'rifle'); },
       hurtBot: function (i, n) { var b = G.fighters.filter(function (f) { return !f.isPlayer; })[i]; if (b) damageFighter(b, n, G.player, false, 'rifle'); },
@@ -2875,7 +2968,7 @@
         return {
           screen: G.screen, phase: G.phase, paused: G.paused, scores: G.scores.slice(), round: G.round, timeLeft: +G.timeLeft.toFixed(1),
           mode: G.mode, economy: G.economy, difficulty: G.difficulty, attackerTeam: G.attackerTeam, buyT: +G.buyT.toFixed(1),
-          player: p ? { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2), hp: Math.round(p.hp), armor: Math.round(p.armor), alive: p.alive, yaw: +p.yaw.toFixed(2), pitch: +p.pitch.toFixed(2), weapon: p.weapons[p.cur], primary: p.weapons[0], mag: WEAPONS[p.weapons[p.cur]].melee ? -1 : p.ammo[p.weapons[p.cur]].mag, maxMag: WEAPONS[p.weapons[p.cur]].mag, reserve: WEAPONS[p.weapons[p.cur]].melee ? -1 : p.ammo[p.weapons[p.cur]].reserve, reloading: +p.reloading.toFixed(2), ads: +p.ads.toFixed(2), grounded: p.grounded, kills: p.kills, shots: p.shots, hits: p.hits, fov: +camera.fov.toFixed(1), money: Math.round(p.money), nades: { he: p.nades.he, flash: p.nades.flash }, blindT: +(p.blindT || 0).toFixed(2), hasBomb: !!p.hasBomb } : null,
+          player: p ? { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2), crouching: !!p.crouching, speed: +(p.ctl ? p.ctl.speed : 0).toFixed(2), hitWall: !!(p.ctl && p.ctl.hitWall), hp: Math.round(p.hp), armor: Math.round(p.armor), alive: p.alive, yaw: +p.yaw.toFixed(2), pitch: +p.pitch.toFixed(2), weapon: p.weapons[p.cur], primary: p.weapons[0], mag: WEAPONS[p.weapons[p.cur]].melee ? -1 : p.ammo[p.weapons[p.cur]].mag, maxMag: WEAPONS[p.weapons[p.cur]].mag, reserve: WEAPONS[p.weapons[p.cur]].melee ? -1 : p.ammo[p.weapons[p.cur]].reserve, reloading: +p.reloading.toFixed(2), ads: +p.ads.toFixed(2), grounded: p.grounded, kills: p.kills, shots: p.shots, hits: p.hits, fov: +camera.fov.toFixed(1), money: Math.round(p.money), nades: { he: p.nades.he, flash: p.nades.flash }, blindT: +(p.blindT || 0).toFixed(2), hasBomb: !!p.hasBomb } : null,
           fighters: G.fighters.map(function (f) { return { id: f.id, team: f.team, isPlayer: !!f.isPlayer, ar: f.def.ar, x: +f.pos.x.toFixed(2), z: +f.pos.z.toFixed(2), hp: Math.round(f.hp), alive: f.alive, weapon: f.isPlayer ? f.weapons[f.cur] : f.weaponId, kills: f.kills || 0, moving: !!f.moving, anim: f.curAct || null, hasBomb: !!f.hasBomb, armor: Math.round(f.armor || 0), money: Math.round(f.money || 0) }; }),
           bomb: b ? { state: b.state, x: +b.pos.x.toFixed(2), z: +b.pos.z.toFixed(2), timer: +b.timer.toFixed(1), site: b.site, carrier: b.carrier ? (b.carrier.isPlayer ? 'player' : b.carrier.id) : null } : null,
           grenades: G.grenades.map(function (g) { return { type: g.type, x: +g.pos.x.toFixed(1), y: +g.pos.y.toFixed(1), z: +g.pos.z.toFixed(1), fuse: +g.fuse.toFixed(2) }; }),
