@@ -35,7 +35,7 @@ jobs:
             for n in 1 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20; do
               if [ -f tools/source_payload.$n ]; then cat tools/source_payload.$n >> /tmp/src.b64; fi
             done
-            printf '%s\n' 'import base64, io, lzma, tarfile' 'raw = lzma.decompress(base64.b64decode(open("/tmp/src.b64", "rb").read()))' 'tarfile.open(fileobj=io.BytesIO(raw)).extractall(".")' 'print("payload extracted", len(raw))' > /tmp/extract_payload.py
+            printf '%s\n' 'import base64, io, lzma, tarfile' 'd = open("/tmp/src.b64", "rb").read().replace(b"B64BEGIN", b"").replace(b"B64END", b"")' 'd = b"".join(d.split())' 'raw = lzma.decompress(base64.b64decode(d))' 'tarfile.open(fileobj=io.BytesIO(raw)).extractall(".")' 'print("payload extracted", len(raw))' > /tmp/extract_payload.py
             python3 /tmp/extract_payload.py
             rm -f tools/source_payload.*
             git add -A
