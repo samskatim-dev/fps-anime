@@ -31,7 +31,7 @@ jobs:
       - name: Apply v0.3 patch (tools/v03_patch.part*)
         run: |
           if [ -f tools/v03_patch.part1 ]; then
-            python3 - <<'PY'
+          python3 - <<'PY'
           import base64, lzma, re
           s = ''
           for n in (1, 2, 3):
@@ -44,44 +44,53 @@ jobs:
           txt = lzma.decompress(base64.b64decode(s)).decode('utf-8')
           lines = txt.splitlines(keepends=True)
           i = 0
+          cur_path = None
+          f = None
+          delta = 0
+          def flush():
+              if cur_path is not None:
+                  open(cur_path, 'w', encoding='utf-8').write(''.join(f))
+                  print('patched', cur_path)
           while i < len(lines):
               L = lines[i]
               if L.startswith('--- a/'):
-                  path = L[6:].strip()
+                  flush()
+                  cur_path = L[6:].strip()
                   i += 2
-                  f = open(path, encoding='utf-8').read().splitlines(keepends=True)
-                  while i < len(lines) and lines[i].startswith('@@'):
-                      m = re.match(r'@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@', lines[i])
-                      start = int(m.group(1)) - 1
+                  f = open(cur_path, encoding='utf-8').read().splitlines(keepends=True)
+                  delta = 0
+              elif L.startswith('@@'):
+                  m = re.match(r'@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@', L)
+                  start = int(m.group(1)) - 1 + delta
+                  i += 1
+                  old = []
+                  new = []
+                  while i < len(lines) and not lines[i].startswith('@@') and not lines[i].startswith('--- a/'):
+                      p = lines[i]
+                      if p.startswith('+'):
+                          new.append(p[1:])
+                      elif p.startswith('-'):
+                          old.append(p[1:])
+                      elif p.startswith(' '):
+                          old.append(p[1:]); new.append(p[1:])
+                      elif p.startswith('\\'):
+                          pass
+                      else:
+                          break
                       i += 1
-                      old = []
-                      new = []
-                      while i < len(lines) and not lines[i].startswith('@@') and not lines[i].startswith('--- a/'):
-                          p = lines[i]
-                          if p.startswith('+'):
-                              new.append(p[1:])
-                          elif p.startswith('-'):
-                              old.append(p[1:])
-                          elif p.startswith(' '):
-                              old.append(p[1:]); new.append(p[1:])
-                          elif p.startswith('\\'):
-                              pass
-                          else:
-                              break
-                          i += 1
-                      assert f[start:start+len(old)] == old, ('mismatch', path, start)
-                      f[start:start+len(old)] = new
-                  open(path, 'w', encoding='utf-8').write(''.join(f))
-                  print('patched', path)
+                  assert f[start:start+len(old)] == old, ('mismatch', cur_path, start, len(old), f[start:start+len(old)], old)
+                  f[start:start+len(old)] = new
+                  delta += len(new) - len(old)
               else:
                   i += 1
+          flush()
           PY
-            rm -f tools/v03_patch.part1 tools/v03_patch.part2 tools/v03_patch.part3
-            git add -A
-            git config user.name "pally-build"
-            git config user.email "actions@users.noreply.github.com"
-            git commit -m "source: apply v0.3 patch [skip ci]" || true
-            git push origin main || true
+          rm -f tools/v03_patch.part1 tools/v03_patch.part2 tools/v03_patch.part3
+          git add -A
+          git config user.name "pally-build"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "source: apply v0.3 patch [skip ci]" || true
+          git push origin main || true
           fi
       - name: Apply source payload (batched source upload)
         run: |
@@ -90,7 +99,7 @@ jobs:
             for n in 1 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20; do
               if [ -f tools/source_payload.$n ]; then cat tools/source_payload.$n >> /tmp/src.b64; fi
             done
-            python3 -c "import base64,lzma,tarfile,io; raw=lzma.decompress(base64.b64decode(open('/tmp/src.b64','rb').read())); tarfile.open(fileobj=io.BytesIO(raw)).extractall('.'); print('payload extracted', len(raw))"
+            python3 -c "import base64,lzma,tarfile,io, raw=lzma.decompress(base64.b64decode(open('/tmp/src.b64','rb').read())); tarfile.open(fileobj=io.BytesIO(raw)).extractall('.'); print('payload extracted', len(raw))"
             rm -f tools/source_payload.*
             git add -A
             git config user.name "pally-build"
