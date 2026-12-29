@@ -164,6 +164,14 @@ try {
   check('quality-high-shadows', gHigh.shadows === true && gHigh.lights >= 5 && gHigh.toneMapping > 0, JSON.stringify(gHigh));
   check('quality-low-perf', gLow.shadows === false && gLow.lights <= 2 && gLow.pixelRatio <= 0.75, JSON.stringify(gLow));
   check('quality-draw-calls', gMed.calls > 0 && gMed.calls < 600, 'calls=' + gMed.calls + ' tris=' + gMed.tris);
+  // ---- v0.3: مجسمات أسلحة GLB + خريطة بيئة/انعكاس + هالة إضاءة + ظلال تلامس ----
+  const wmodels = await page.evaluate(() => window.__game.api.weapons());
+  report.weapons = wmodels;
+  const wIds = Object.keys(wmodels);
+  check('v03-weapon-glb-all', wIds.length === 6 && wIds.every(id => wmodels[id].glb && wmodels[id].viewSource === 'glb'), JSON.stringify(wmodels));
+  check('v03-env-pmrem', gMed.env === true && gHigh.env === true, 'env=' + gMed.env);
+  check('v03-glow-lights', gMed.glow >= 3 && gHigh.glow >= 5, 'glow med=' + gMed.glow + ' high=' + gHigh.glow);
+  check('v03-contact-ao', gMed.contactShadows >= 20, 'contact=' + gMed.contactShadows);
 
   const sfxKeys = await page.evaluate(() => window.__game.api.sfx());
   const sfxNeed = ['explosion', 'flashRing', 'bombBeep', 'bombPlanted', 'defused', 'grenadeThrow', 'grenadeBounce', 'buy', 'armorHit', 'ambientStart', 'ambientStop', 'plantTick', 'defuseTick'];
@@ -197,12 +205,14 @@ try {
   check('shop-items', shopCount === 7, 'items=' + shopCount);
   await shot(page, '03_buy', shots);
 
-  // شراء: فلوس → AK + درع + قنبلتين
+  // v0.3: سلاح الشخصية ثابت (ناروتو = MP-9) — الشراء للدرع والقنابل فقط
   await page.evaluate(() => window.__game.api.addMoney(6000));
-  const buy1 = await page.evaluate(() => window.__game.api.buy('rifle'));
+  const buyLocked = await page.evaluate(() => window.__game.api.buy('rifle'));
   await sleep(120);
   let bst = await state(page);
-  check('buy-rifle', buy1 === true && bst.player.primary === 'rifle' && bst.player.money === 4100, 'primary=' + bst.player.primary + ' money=' + bst.player.money);
+  check('fixed-hero-weapon', buyLocked === false && bst.player.primary === 'smg' && bst.player.weapon === 'smg' && bst.player.money === 6800, 'primary=' + bst.player.primary + ' money=' + bst.player.money);
+  const lockedDom = await page.evaluate(() => document.querySelectorAll('#shopRow .shopItem.locked').length);
+  check('shop-locked-weapons', lockedDom === 3, 'locked=' + lockedDom);
   await page.evaluate(() => window.__game.api.buy('armor'));
   await page.evaluate(() => window.__game.api.buy('he'));
   await page.evaluate(() => window.__game.api.buy('flash'));
@@ -210,15 +220,14 @@ try {
   bst = await state(page);
   check('buy-armor-nades', bst.player.armor === 100 && bst.player.nades.he === 1 && bst.player.nades.flash === 1, 'armor=' + bst.player.armor + ' he=' + bst.player.nades.he + ' flash=' + bst.player.nades.flash);
   const cantBuy = await page.evaluate(() => window.__game.api.buy('sniper'));
-  check('buy-insufficient', cantBuy === false, 'money=' + (await state(page)).player.money);
-  const shopBtnBuy = await page.evaluate(() => {
-    const el = document.querySelector('#shopRow .shopItem[data-id="smg"]');
+  check('buy-locked-weapon', cantBuy === false, 'money=' + (await state(page)).player.money);
+  const shopBtnClick = await page.evaluate(() => {
+    const el = document.querySelector('#shopRow .shopItem[data-id="rifle"]');
     if (!el) return false; el.click(); return true;
   });
   await sleep(150);
   bst = await state(page);
-  check('buy-tap-shop-ui', shopBtnBuy && bst.player.primary === 'smg', 'primary=' + bst.player.primary);
-  await page.evaluate(() => { window.__game.api.addMoney(3000); window.__game.api.buy('rifle'); });
+  check('buy-tap-shop-ui', shopBtnClick && bst.player.primary === 'smg', 'primary=' + bst.player.primary);
 
   // جاهز → عدّ تنازلي → مباشر
   await clickSel(page, '#readyBtn');
@@ -286,15 +295,20 @@ try {
   check('jump', jumpSt.player.y > 0.04 || jumpSt.player.grounded === false, 'y=' + jumpSt.player.y + ' grounded=' + jumpSt.player.grounded);
   await waitFor(page, (s) => s.player.grounded === true, 8000);
 
-  // ---- عصا الحركة ----
+  // ---- عصا الحركة + فيزياء v0.3 (تسارع/تباطؤ) ----
   before = await state(page);
   await touchDrag(page, '#joy', 0, -70, 800);
   await sleep(1400);
+  const physMid = await page.evaluate(() => window.__game.api.physics());
   await touchRelease(page);
   await sleep(250);
   after = await state(page);
   const movedDist = Math.hypot(after.player.x - before.player.x, after.player.z - before.player.z);
   check('joystick-move', movedDist > 0.35, 'moved=' + movedDist.toFixed(2) + 'm');
+  await sleep(700);
+  const physStop = await page.evaluate(() => window.__game.api.physics());
+  const physSpeedMid = Math.hypot(physMid.vx, physMid.vz), physSpeedStop = Math.hypot(physStop.vx, physStop.vz);
+  check('v03-move-physics', physSpeedMid > 1.5 && physMid.moveFrac > 0.5 && physSpeedStop < physSpeedMid * 0.5, 'mid=' + physSpeedMid.toFixed(2) + ' stop=' + physSpeedStop.toFixed(2) + ' tilt=' + physMid.tilt);
 
   // ---- تحريك النظر باللمس ----
   before = await state(page);
@@ -314,6 +328,9 @@ try {
   let movedBots = 0;
   after.fighters.filter(f => !f.isPlayer && f.alive).forEach(f => { const p0 = initPos[f.id]; if (p0 && Math.hypot(f.x - p0.x, f.z - p0.z) > 0.8) movedBots++; });
   check('bots-move', movedBots >= 2, 'movedBots=' + movedBots + ' of ' + Object.keys(initPos).length);
+  const rosterW = await page.evaluate(() => { const m = {}; window.ROSTER.forEach(d => { m[d.ar] = d.weapon; }); return m; });
+  const botFixed = after.fighters.filter(f => !f.isPlayer).every(f => rosterW[f.ar] === f.weapon);
+  check('v03-bots-fixed-weapon', botFixed, after.fighters.filter(f => !f.isPlayer).map(f => f.ar + ':' + f.weapon + '/' + rosterW[f.ar]).join(' | '));
   await shot(page, '07_bots_round', shots);
 
   // ---- v0.2: قنبلة يدوية ----

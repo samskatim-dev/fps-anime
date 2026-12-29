@@ -39,6 +39,12 @@ for (const l of cfg.lib || []) {
     console.log('LIB', l.file, r.skipped ? 'ok (cached)' : 'fetched', r.size);
   } catch (e) { bad++; console.log('LIB FAIL', l.file, e.message); }
 }
+for (const w of cfg.weapons || []) {
+  try {
+    const r = await download(w.url, path.join(ROOT, w.file), 'glb');
+    console.log('WEAPON', w.id, w.file, r.skipped ? 'ok (cached)' : 'fetched', (r.size / 1024).toFixed(1) + 'KB');
+  } catch (e) { bad++; console.log('WEAPON FAIL', w.id, e.message); }
+}
 for (const m of cfg.models || []) {
   try {
     const r = await download(m.url, path.join(ROOT, m.file), 'glb');

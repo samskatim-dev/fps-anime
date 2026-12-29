@@ -46,6 +46,10 @@
   // ---------- three.js ----------
   var renderer, scene, camera, world, rigGroup;
   var gunGroups = {}, gunMeta = {};
+  // v0.3: مجسمات الأسلحة الحقيقية (GLB مرخّصة CC0) — بديل المجسّمات المبنية بالكود
+  var weaponModels = {};        // id -> { root, len, muzzle, ok }
+  var WMODEL_LEN = { rifle: 0.86, smg: 0.62, shotgun: 0.92, sniper: 1.08, pistol: 0.30, knife: 0.42 };
+  var BOT_LEN = { rifle: 0.72, smg: 0.46, shotgun: 0.78, sniper: 0.98, pistol: 0.24, knife: 0.30 };
   var flashMesh = null, flashT = 0;
   var tracerPool = [], tracerI = 0;
   var thumb = { renderer: null, scene: null, cam: null };
@@ -128,6 +132,97 @@
     });
   }
 
+  // v0.3: تطبيع مجسم سلاح GLB — يوازي أطول محور على Z، الفوهة باتجاه -Z، ويِسكَل لطول ثابت
+  function prepWeaponModel(scene3, id) {
+    var targetLen = WMODEL_LEN[id] || 0.6;
+    var holder = new THREE.Group();
+    var inner = new THREE.Group();
+    inner.add(scene3);
+    holder.add(inner);
+    holder.updateMatrixWorld(true);
+
+    function bounds() {
+      inner.updateMatrixWorld(true);
+      var box = new THREE.Box3(); box.makeEmpty();
+      inner.traverse(function (o) {
+        if (o.isMesh && o.geometry) {
+          if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+          box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+        }
+      });
+      if (box.isEmpty()) box = new THREE.Box3(new THREE.Vector3(-0.3, -0.1, -0.3), new THREE.Vector3(0.3, 0.1, 0.3));
+      return box;
+    }
+    var box = bounds(), size = box.getSize(new THREE.Vector3());
+    // أطول محور → Z
+    if (size.x >= size.y && size.x >= size.z) {
+      inner.rotation.y = Math.PI / 2;
+    } else if (size.y >= size.x && size.y >= size.z) {
+      inner.rotation.x = Math.PI / 2;
+    }
+    box = bounds(); size = box.getSize(new THREE.Vector3());
+    // تحديد جهة الفوهة: الطرف الأنحف (تبعثر أقل بالمقطع العرضي) = الفوهة باتجاه -Z
+    var v = new THREE.Vector3();
+    var ends = { front: { n: 0, sx: 0, sy: 0, minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9 }, back: { n: 0, minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9 } };
+    var zMin = box.min.z, zMax = box.max.z, span = Math.max(0.001, zMax - zMin);
+    inner.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+      var pos = o.geometry.attributes.position;
+      var step = Math.max(1, Math.floor(pos.count / 400));
+      for (var i = 0; i < pos.count; i += step) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        var e = (v.z - zMin) / span < 0.18 ? ends.front : ((v.z - zMin) / span > 0.82 ? ends.back : null);
+        if (!e) continue;
+        e.n++;
+        if (v.x < e.minX) e.minX = v.x; if (v.x > e.maxX) e.maxX = v.x;
+        if (v.y < e.minY) e.minY = v.y; if (v.y > e.maxY) e.maxY = v.y;
+      }
+    });
+    var spFront = ends.front.n ? Math.max(ends.front.maxX - ends.front.minX, ends.front.maxY - ends.front.minY) : 9;
+    var spBack = ends.back.n ? Math.max(ends.back.maxX - ends.back.minX, ends.back.maxY - ends.back.minY) : 9;
+    if (spBack < spFront) { inner.rotation.y += Math.PI; } // اقلب: الطرف الأنحف لـ-Z
+    // مقياس لطول موحّد + توسيط
+    box = bounds(); size = box.getSize(new THREE.Vector3());
+    var k = targetLen / Math.max(0.001, size.z);
+    inner.scale.multiplyScalar(k);
+    box = bounds();
+    var ctr = box.getCenter(new THREE.Vector3());
+    inner.position.x -= ctr.x; inner.position.y -= ctr.y; inner.position.z -= ctr.z;
+    holder.updateMatrixWorld(true);
+    inner.traverse(function (o) {
+      if (o.isMesh) {
+        o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) {
+          if (!m) return;
+          if (m.map) m.map.encoding = THREE.sRGBEncoding;
+          if (m.isMeshStandardMaterial) {
+            m.roughness = clamp(m.roughness === undefined ? 0.6 : m.roughness, 0.35, 0.92);
+            m.metalness = clamp(m.metalness === undefined ? 0.3 : m.metalness, 0.05, 0.85);
+            m.envMapIntensity = 0.9;
+          }
+          m.needsUpdate = true;
+        });
+      }
+    });
+    return { root: holder, len: targetLen, muzzle: new THREE.Vector3(0, 0, -targetLen / 2), ok: true };
+  }
+
+  function loadAllWeapons(done) {
+    var ids = window.WEAPON_ORDER || ['rifle', 'smg', 'shotgun', 'sniper', 'pistol', 'knife'];
+    var left = ids.length;
+    function finish() { if (--left <= 0) done(); }
+    ids.forEach(function (id) {
+      loadGLB('models/weapons/' + id + '.glb').then(function (gltf) {
+        weaponModels[id] = prepWeaponModel(gltf.scene, id);
+        installWeaponModel(id);
+      }).catch(function (err) {
+        weaponModels[id] = { ok: false, err: String(err && err.message || err) };
+        G.errors.push('weapon ' + id + ': ' + (err && err.message || err));
+      }).then(finish);
+    });
+  }
+
   function renderThumb(asset, def) {
     try {
       var wrap = asset.wrap;
@@ -159,6 +254,10 @@
     thumb.cam = new THREE.PerspectiveCamera(27, 200 / 240, 0.1, 40);
     thumb.cam.position.set(0.25, 1.2, 4.3); thumb.cam.lookAt(0, 0.95, 0);
 
+    // v0.3: حمّل مجسمات الأسلحة الحقيقية أول (٦ ملفات صغيرة)
+    loadAllWeapons(function () { startRoster(); });
+    return;
+    function startRoster() {
     var list = ROSTER.slice(), done = 0, total = list.length;
     function next() {
       if (!list.length) {
@@ -193,6 +292,7 @@
       });
     }
     next();
+    }
   }
 
   function onAllLoaded(t0) {
@@ -278,6 +378,12 @@
     if (world) {
       if (world.setShadows) world.setShadows(shadows);
       if (world.setQuality) world.setQuality(q);
+    }
+    if (G.assets) {
+      Object.keys(G.assets).forEach(function (id) {
+        var a = G.assets[id];
+        if (a && a.wrap) a.wrap.traverse(function (o) { if (o.isMesh || o.isSkinnedMesh) o.castShadow = shadows; });
+      });
     }
     if (scene && scene.fog) scene.fog.far = q === 'low' ? 70 : 92;
     onResize();
@@ -480,6 +586,27 @@
     rigGroup.add(flashMesh);
     G._botFlashMat = flashMat;
     G.gunGroups = gunGroups; G.gunMeta = gunMeta;
+    // v0.3: إذا مجسمات GLB جاهزة (ما بتصير أول مرة) ركّبها
+    Object.keys(gunGroups).forEach(function (id) { installWeaponModel(id); });
+  }
+
+  // v0.3: استبدال مجسّم السلاح المبنية بالكود بمجسّم GLB حقيقي
+  function installWeaponModel(id) {
+    var wm = weaponModels[id];
+    var g = gunGroups[id];
+    if (!wm || !wm.ok || !g || g.userData.glbInstalled) return false;
+    while (g.children.length) g.remove(g.children[0]);
+    var inst = wm.root.clone(true);
+    inst.position.set(0, 0, 0); inst.rotation.set(0, 0, 0);
+    g.add(inst);
+    g.userData.glbInstalled = true;
+    if (gunMeta[id]) {
+      gunMeta[id].muzzle.copy(wm.muzzle);
+      gunMeta[id].source = 'glb';
+      gunMeta[id].len = wm.len;
+      if (!gunMeta[id].baseAdj) { gunMeta[id].base[2] -= 0.06; gunMeta[id].baseAdj = true; }
+    }
+    return true;
   }
 
   function setGunVisible(id) {
@@ -530,7 +657,9 @@
       scoped: false,
       // v0.2
       money: START_MONEY, armor: 0, nades: { he: 0, flash: 0 }, defaultWeapon: def.weapon,
-      blindT: 0, walked: 0
+      blindT: 0, walked: 0,
+      // v0.3: فيزياء حركة — سرعة/تسارع، ميل الكاميرا، ارتداد الهبوط، خطوات
+      vx: 0, vz: 0, coyote: 0, landDip: 0, tilt: 0, viewY: 0, moveFrac: 0
     };
     return p;
   }
@@ -559,7 +688,8 @@
       // v0.2
       money: START_MONEY, armor: 0, nades: { he: 0, flash: 0 }, defaultWeapon: wid, homeX: 0, homeZ: 0,
       hasBomb: false, plantT: 0, defuseT: 0, bombSite: null, blindT: 0, nadeCD: rand(4, 9),
-      gunGroup: null, flashMesh: null, lod: 0, animRate: 0
+      gunGroup: null, flashMesh: null, lod: 0, animRate: 0,
+      vx: 0, vz: 0, moveFrac: 0
     };
     f.mag = f.ammo[wid].mag; f.reserve = f.ammo[wid].reserve;
     attachBotGun(f);
@@ -582,18 +712,30 @@
     var g = new THREE.Group();
     var wid = f.weaponId;
     var len = wid === 'sniper' ? 0.95 : (wid === 'shotgun' ? 0.72 : (wid === 'smg' ? 0.5 : (wid === 'pistol' ? 0.22 : 0.6)));
-    var body = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, len), wid === 'sniper' || wid === 'shotgun' ? m.wood : m.metal);
-    body.position.z = len / 2;
-    g.add(body);
-    if (wid !== 'pistol') {
-      var mag = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.14, 0.07), m.metal);
-      mag.position.set(0, -0.1, len * 0.35); g.add(mag);
-      var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len * 0.5, 6), m.metal);
-      barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, len * 0.9); g.add(barrel);
-    }
-    if (wid === 'sniper') {
-      var scope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.28, 8), m.metal);
-      scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.085, len * 0.45); g.add(scope);
+    var wm = weaponModels[wid];
+    if (wm && wm.ok) {
+      // v0.3: سلاح GLB حقيقي بيد البوت (الفوهة +Z لأنه مربوط بالشخصية)
+      var inst = wm.root.clone(true);
+      var targetLen = BOT_LEN[wid] || 0.6;
+      inst.scale.multiplyScalar(targetLen / wm.len);
+      inst.rotation.y = Math.PI;
+      inst.position.set(0, 0, targetLen * 0.35);
+      g.add(inst);
+      len = targetLen;
+    } else {
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, len), wid === 'sniper' || wid === 'shotgun' ? m.wood : m.metal);
+      body.position.z = len / 2;
+      g.add(body);
+      if (wid !== 'pistol') {
+        var mag = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.14, 0.07), m.metal);
+        mag.position.set(0, -0.1, len * 0.35); g.add(mag);
+        var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len * 0.5, 6), m.metal);
+        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, len * 0.9); g.add(barrel);
+      }
+      if (wid === 'sniper') {
+        var scope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.28, 8), m.metal);
+        scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.085, len * 0.45); g.add(scope);
+      }
     }
     g.position.set(0.2, 1.12, 0.3);
     g.rotation.y = -(f.baseYaw || 0);
@@ -639,8 +781,8 @@
     var clip = f.animMap[key];
     if (!clip) return;
     var next = f.mixer.clipAction(clip);
-    if (f.curAct && f.actions[f.curAct]) f.actions[f.curAct].fadeOut(0.14);
-    next.reset(); next.fadeIn(0.14); next.play();
+    if (f.curAct && f.actions[f.curAct]) f.actions[f.curAct].fadeOut(0.2);
+    next.reset(); next.fadeIn(0.2); next.play();
     f.actions[key] = next; f.curAct = key;
   }
 
@@ -699,14 +841,16 @@
     $('buyMoney').textContent = arNum(p.money) + '$';
     $('buyTime').textContent = arNum(Math.ceil(G.buyT)) + 'ث';
     var curW = p.weapons[0];
-    $('buyLoad').textContent = 'العتاد: ' + (WEAPONS[curW] ? WEAPONS[curW].ar : '—') + ' • درع ' + arNum(p.armor) + ' • HE ' + arNum(p.nades.he) + ' • FL ' + arNum(p.nades.flash);
+    $('buyLoad').textContent = 'السلاح: ' + (WEAPONS[curW] ? WEAPONS[curW].code + ' — ' + WEAPONS[curW].ar : '—') + ' • درع ' + arNum(p.armor) + ' • HE ' + arNum(p.nades.he) + ' • FL ' + arNum(p.nades.flash);
     Array.prototype.forEach.call(document.querySelectorAll('#shopRow .shopItem'), function (el) {
       var id = el.dataset.id, it = SHOP_BY_ID[id];
+      var locked = (it.kind === 'weapon' && curW !== id);
       var owned = (it.kind === 'weapon' && curW === id) || (it.kind === 'armor' && p.armor >= 100) || (it.kind === 'nade' && p.nades[id] >= GRENADES[id].max);
       var cant = p.money < it.price;
       el.classList.toggle('owned', !!owned);
       el.classList.toggle('cant', cant && !owned);
-      el.querySelector('.tagOwn').textContent = owned ? '✓' : '';
+      el.classList.toggle('locked', locked);
+      el.querySelector('.tagOwn').textContent = locked ? '🔒' : (owned ? '✓' : '');
     });
   }
 
@@ -717,13 +861,10 @@
     if (!it) return false;
     if (window.Sfx) Sfx.init();
     if (it.kind === 'weapon') {
-      if (p.weapons[0] === id) return false;
-      if (p.money < it.price) { if (window.Sfx) Sfx.denied(); toast('ما معك مصاري كفاية'); return false; }
-      p.money -= it.price;
-      p.weapons[0] = id;
-      p.ammo[id] = { mag: WEAPONS[id].mag, reserve: Math.round(WEAPONS[id].reserve * (p.def.id === 'sukuna' ? 1.5 : 1)), maxMag: WEAPONS[id].mag };
-      p.cur = 0;
-      if (window.Sfx) Sfx.buy();
+      // v0.3: سلاح كل شخصية ثابت — ما في شراء سلاح غيره
+      if (window.Sfx) Sfx.denied();
+      toast('كل شخصية سلاحها ثابت: ' + (WEAPONS[p.weapons[0]] ? WEAPONS[p.weapons[0]].ar : ''));
+      return false;
     } else if (it.kind === 'armor') {
       if (p.armor >= 100) return false;
       if (p.money < it.price) { if (window.Sfx) Sfx.denied(); toast('ما معك مصاري كفاية'); return false; }
@@ -743,11 +884,7 @@
 
   function botBuy(b) {
     if (!b || !b.alive) return;
-    var w = b.weaponId;
-    // ترقية تدريجية حسب المصاري
-    if (w === 'pistol' && b.money >= 1500) { b.money -= 1500; setBotWeapon(b, 'smg'); }
-    else if ((w === 'smg' || w === 'shotgun') && b.money >= 2700) { b.money -= 2700; setBotWeapon(b, 'rifle'); }
-    else if (w === 'rifle' && b.def.id === 'itachi' && b.money >= 4750) { b.money -= 4750; setBotWeapon(b, 'sniper'); }
+    // v0.3: سلاح كل شخصية ثابت — البوتات ما تبدّل سلاحها، بس درع وقنابل
     if (b.armor < 100 && b.money >= 650) { b.money -= 650; b.armor = 100; }
     if (b.money >= 300 && b.nades.he < 1 && Math.random() < 0.55) { b.money -= 300; b.nades.he++; }
     if (b.money >= 200 && b.nades.flash < 1 && Math.random() < 0.3) { b.money -= 200; b.nades.flash++; }
@@ -807,6 +944,7 @@
       f.hasBomb = false; f.plantT = 0; f.defuseT = 0; f.blindT = 0; f.hurtT = 0; f.fellByAnim = false; f.bombSite = null;
       if (f.isPlayer) {
         f.yaw = sp.yaw; f.pitch = 0; f.vy = 0; f.grounded = true;
+        f.vx = 0; f.vz = 0; f.coyote = 0; f.landDip = 0; f.tilt = 0; f.viewY = f.pos.y; f.moveFrac = 0;
         f.hp = f.maxHp; f.cur = 0; f.reloading = 0; f.fireCD = 0; f.bloom = 0; f.recoilP = 0; f.recoilY = 0; f.ads = 0; f.swapT = 0; f.gunKick = 0;
         f.weapons.forEach(function (wid) {
           var w = WEAPONS[wid];
@@ -824,6 +962,7 @@
         f.reserve = Math.round((WEAPONS[f.weaponId].reserve || 0) * (f.def.id === 'sukuna' ? 1.5 : 1));
         f.reloadT = 0; f.fireCD = rand(0.3, 0.8); f.target = null; f.thinkT = rand(0, 0.2); f.reactT = rand(0.2, 0.5);
         f.burstLeft = 3; f.burstPause = 0; f.navIdx = -1; f.navT = 0; f.stuckT = 0; f.curAct = null; f.attackT = 0;
+        f.vx = 0; f.vz = 0; f.moveFrac = 0;
         f.homeX = sp.x; f.homeZ = sp.z; f.bombSite = null;
         if (f.wrap) {
           f.wrap.visible = true; f.wrap.rotation.x = 0; f.wrap.rotation.z = 0;
@@ -1633,13 +1772,28 @@
     var speed = BASE_SPEED * p.mods.speed * (p.ads > 0.5 ? 0.6 : 1);
     var fwdX = -Math.sin(p.yaw), fwdZ = -Math.cos(p.yaw);
     var rgtX = Math.cos(p.yaw), rgtZ = -Math.sin(p.yaw);
-    if (p.moving) {
-      var dx = (fwdX * mz + rgtX * mx) * speed * dt;
-      var dz = (fwdZ * mz + rgtZ * mx) * speed * dt;
+    // v0.3: فيزياء حركة — تسارع/تباطؤ فعلي (مو سرعة فورية)
+    var tvx = 0, tvz = 0;
+    if (p.moving) { tvx = (fwdX * mz + rgtX * mx) * speed; tvz = (fwdZ * mz + rgtZ * mx) * speed; }
+    var accel = p.grounded ? 42 : 10;
+    var decel = p.grounded ? 32 : 2.4;
+    var kv = 1 - Math.exp(-(p.moving ? accel : decel) * dt);
+    p.vx += (tvx - p.vx) * kv;
+    p.vz += (tvz - p.vz) * kv;
+    var speedNow = Math.sqrt(p.vx * p.vx + p.vz * p.vz);
+    if (speedNow > 0.03) {
+      var oX = p.pos.x, oZ = p.pos.z;
+      var dx = p.vx * dt, dz = p.vz * dt;
       moveBody(p, dx, dz);
-      p.bobT += dt * (6 + speed * 0.9);
-      p.stepT += dt * speed;
-      if (p.stepT > 2.3 && p.grounded) { p.stepT = 0; if (window.Sfx) Sfx.step(); }
+      // اصطدام بحاوية/جدار: بلّط السرعة بالمحور المسدود
+      if (Math.abs(dx) > 0.0005 && Math.abs(p.pos.x - oX) < Math.abs(dx) * 0.25) p.vx *= 0.15;
+      if (Math.abs(dz) > 0.0005 && Math.abs(p.pos.z - oZ) < Math.abs(dz) * 0.25) p.vz *= 0.15;
+    }
+    p.moveFrac = clamp(speedNow / Math.max(0.1, BASE_SPEED * p.mods.speed), 0, 1.25);
+    if (p.grounded && p.moveFrac > 0.12) {
+      p.bobT += dt * (4.4 + speedNow * 1.4);
+      p.stepT += dt * speedNow;
+      if (p.stepT > 2.2) { p.stepT = 0; if (window.Sfx) Sfx.step(); }
     }
     // أرض وجذب
     var g = groundSnap(p);
@@ -1648,16 +1802,32 @@
       else if (p.pos.y > g + 0.02) p.grounded = false;
       if (p.pos.y < g) p.pos.y = g;
     }
-    if (input.jumpEdge && p.grounded) {
-      p.vy = JUMP_V * p.mods.jumpMul; p.grounded = false;
+    // coyote time للقفز
+    if (p.grounded) p.coyote = 0.1; else p.coyote = Math.max(0, p.coyote - dt);
+    if (input.jumpEdge && (p.grounded || p.coyote > 0)) {
+      p.vy = JUMP_V * p.mods.jumpMul; p.grounded = false; p.coyote = 0;
       if (window.Sfx) Sfx.jump();
     }
     input.jumpEdge = false;
     if (!p.grounded) {
-      p.vy -= GRAV * dt;
+      p.vy -= (p.vy > 0 ? GRAV * 0.9 : GRAV * 1.2) * dt;
       p.pos.y += p.vy * dt;
-      if (p.pos.y <= g) { if (p.vy < -4 && window.Sfx) Sfx.land(); p.pos.y = g; p.vy = 0; p.grounded = true; }
+      if (p.pos.y <= g) {
+        var impact = -p.vy;
+        p.pos.y = g; p.vy = 0; p.grounded = true;
+        if (impact > 3.2) {
+          p.landDip = Math.min(0.24, impact * 0.02);
+          if (window.Sfx) Sfx.land();
+        }
+      }
     }
+    p.landDip = lerp(p.landDip || 0, 0, 1 - Math.exp(-9 * dt));
+    // تنعيم ارتفاع الكاميرا (صعود الدرج/الصناديق بلا نطة)
+    if (p.viewY === undefined || Math.abs(p.viewY - p.pos.y) > 1.2) p.viewY = p.pos.y;
+    p.viewY = lerp(p.viewY, p.pos.y, 1 - Math.exp(-(p.grounded ? 22 : 60) * dt));
+    // ميل الكاميرا مع الحركة الجانبية
+    var tiltTarget = -mx * 0.024 * p.moveFrac * (p.grounded ? 1 : 0.4);
+    p.tilt = lerp(p.tilt || 0, tiltTarget, 1 - Math.exp(-9 * dt));
 
     // أسلحة
     if (p.fireCD > 0) p.fireCD -= dt;
@@ -1748,15 +1918,18 @@
     var targetFov = FOV / lerp(1, zoom, p.ads);
     if (snap) camera.fov = targetFov; else camera.fov = lerp(camera.fov, targetFov, 1 - Math.exp(-14 * dt));
     camera.updateProjectionMatrix();
-    var bob = p.moving && p.grounded ? Math.sin(p.bobT) * 0.022 : 0;
-    camera.position.set(p.pos.x, p.pos.y + EYE + bob, p.pos.z);
+    var mv = p.moveFrac === undefined ? (p.moving && p.grounded ? 1 : 0) : p.moveFrac;
+    var bob = p.grounded ? Math.sin(p.bobT) * 0.026 * clamp(mv, 0, 1) : 0;
+    var bobSide = p.grounded ? Math.cos(p.bobT * 0.5) * 0.014 * clamp(mv, 0, 1) : 0;
+    var baseY = (p.viewY !== undefined ? p.viewY : p.pos.y) + EYE - (p.landDip || 0) + bob;
+    camera.position.set(p.pos.x, baseY, p.pos.z);
     camera.rotation.order = 'YXZ';
-    camera.rotation.set(p.pitch, p.yaw, 0);
+    camera.rotation.set(p.pitch, p.yaw, p.tilt || 0);
     if (G.shakeT > 0 && G.shakeMag > 0) {
       var sh = G.shakeMag;
       camera.position.x += (Math.random() - 0.5) * 0.10 * sh;
       camera.position.y += (Math.random() - 0.5) * 0.10 * sh;
-      camera.rotation.z = (Math.random() - 0.5) * 0.045 * sh;
+      camera.rotation.z += (Math.random() - 0.5) * 0.045 * sh;
     }
     // سكوب
     var scoped = !!(w.scope && p.ads > 0.8);
@@ -2116,10 +2289,21 @@
       if (b.reloadT <= 0 && b.mag < w.mag * 0.4 && b.reserve > 0) { b.reloadTotal = w.reload * D.reloadMul; b.reloadT = w.reload * D.reloadMul; }
       b.plantT = 0; b.defuseT = 0;
     }
-    b.moving = moving && (!!mvx || !!mvz);
-    if (b.moving) {
-      var sp = 3.7 * b.def.speed * D.speed * (b.reloadT > 0 ? 0.8 : 1);
-      moveBody(b, mvx * sp * dt, mvz * sp * dt);
+    // v0.3: حركة البوتات — تسارع/تباطؤ ناعم + التصاق بالحاويات
+    var wantMove = moving && (!!mvx || !!mvz);
+    b.moving = wantMove;
+    var sp = 3.7 * b.def.speed * D.speed * (b.reloadT > 0 ? 0.8 : 1);
+    var tvx = wantMove ? mvx * sp : 0, tvz = wantMove ? mvz * sp : 0;
+    var bk = 1 - Math.exp(-(wantMove ? 8.5 : 11) * dt);
+    b.vx = (b.vx || 0) + (tvx - (b.vx || 0)) * bk;
+    b.vz = (b.vz || 0) + (tvz - (b.vz || 0)) * bk;
+    var bsp = Math.sqrt(b.vx * b.vx + b.vz * b.vz);
+    b.moveFrac = clamp(bsp / Math.max(0.1, 3.7 * b.def.speed * D.speed), 0, 1.1);
+    if (bsp > 0.04) {
+      var bx0 = b.pos.x, bz0 = b.pos.z;
+      moveBody(b, b.vx * dt, b.vz * dt);
+      if (Math.abs(b.vx * dt) > 0.0005 && Math.abs(b.pos.x - bx0) < Math.abs(b.vx * dt) * 0.25) b.vx *= 0.15;
+      if (Math.abs(b.vz * dt) > 0.0005 && Math.abs(b.pos.z - bz0) < Math.abs(b.vz * dt) * 0.25) b.vz *= 0.15;
       b.pos.y = groundSnap(b);
     }
 
@@ -2145,7 +2329,10 @@
         } else b.mixer.update(dt);
         // سرعة كليب المشي حسب الحركة الفعلية
         var act = b.actions && b.actions[b.curAct];
-        if (act && (b.curAct === 'run' || b.curAct === 'walk')) act.timeScale = clamp((b.moving ? 1 : 0.4) * 1.05, 0.4, 1.6);
+        if (act && (b.curAct === 'run' || b.curAct === 'walk')) {
+          var mf = b.moveFrac === undefined ? (b.moving ? 1 : 0) : b.moveFrac;
+          act.timeScale = clamp(0.35 + mf * 0.95, 0.35, 1.5);
+        }
       }
       // حركة برمجية إذا ما في كليب مشي
       if (!b.animMap.run && !b.animMap.walk && b.moving) {
@@ -2438,21 +2625,53 @@
     }
   }
 
+  // v0.3: خريطة بيئة صناعية مولّدة (PMREM) — تعطي انعكاس ضو حقيقي على الأرض والمعدن
+  function buildEnvMap() {
+    try {
+      var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      var g = c.getContext('2d');
+      var sky = g.createLinearGradient(0, 0, 0, 256);
+      sky.addColorStop(0, '#16222f'); sky.addColorStop(0.42, '#0c1118'); sky.addColorStop(0.55, '#211710'); sky.addColorStop(1, '#05070a');
+      g.fillStyle = sky; g.fillRect(0, 0, 512, 256);
+      for (var i = 0; i < 10; i++) {
+        var x = (i + 0.5) / 10 * 512;
+        var gr = g.createRadialGradient(x, 132, 2, x, 132, 44);
+        gr.addColorStop(0, 'rgba(255,216,158,1)'); gr.addColorStop(0.3, 'rgba(255,166,78,.62)'); gr.addColorStop(1, 'rgba(255,138,48,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, 132, 44, 0, 6.283); g.fill();
+      }
+      g.fillStyle = 'rgba(140,172,214,.75)';
+      for (var k = 0; k < 6; k++) g.fillRect(26 + k * 82, 22, 44, 12);
+      var tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.encoding = THREE.sRGBEncoding;
+      var pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      var rt = pmrem.fromEquirectangular(tex);
+      pmrem.dispose(); tex.dispose();
+      scene.environment = rt.texture;
+      G.envReady = true;
+    } catch (e) {
+      G.envReady = false;
+      G.errors.push('env: ' + (e && e.message || e));
+    }
+  }
+
   function init() {
     var canvas = $('gl');
     renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.1));
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x141c28);
-    scene.fog = new THREE.Fog(0x141c28, 34, 92);
+    scene.background = new THREE.Color(0x0c1118);
+    scene.fog = new THREE.Fog(0x0c1118, 28, 88);
     camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.04, 240);
     camera.rotation.order = 'YXZ';
     scene.add(camera);
+    buildEnvMap();
     world = buildWarehouse(scene);
     buildViewModels();
     buildTracerPool();
@@ -2531,11 +2750,27 @@
           quality: G.quality, shadows: !!(renderer && renderer.shadowMap.enabled), shadowType: renderer ? renderer.shadowMap.type : 0,
           pixelRatio: renderer ? renderer.getPixelRatio() : 0, toneMapping: renderer ? renderer.toneMapping : 0,
           lights: world && world.pointLights ? world.pointLights.filter(function (l) { return l.visible; }).length : 0,
+          env: !!G.envReady, glow: world && world.glowSprites ? world.glowSprites.filter(function (s) { return s.visible; }).length : 0,
+          contactShadows: world && world.contactCount || 0,
+          weaponGlb: Object.keys(weaponModels).filter(function (k) { return weaponModels[k] && weaponModels[k].ok; }).length,
           calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0,
           geometries: renderer ? renderer.info.memory.geometries : 0, textures: renderer ? renderer.info.memory.textures : 0
         };
       },
       sfx: function () { return window.Sfx ? Object.keys(window.Sfx) : []; },
+      weapons: function () {
+        var out = {};
+        (window.WEAPON_ORDER || []).forEach(function (id) {
+          var wm = weaponModels[id];
+          out[id] = { glb: !!(wm && wm.ok), len: wm && wm.len || 0, viewSource: gunMeta[id] && gunMeta[id].source || 'proc', muzzle: gunMeta[id] && gunMeta[id].muzzle ? [+gunMeta[id].muzzle.x.toFixed(2), +gunMeta[id].muzzle.y.toFixed(2), +gunMeta[id].muzzle.z.toFixed(2)] : null };
+        });
+        return out;
+      },
+      physics: function () {
+        var p = G.player;
+        if (!p) return null;
+        return { vx: +(p.vx || 0).toFixed(2), vz: +(p.vz || 0).toFixed(2), tilt: +(p.tilt || 0).toFixed(3), landDip: +(p.landDip || 0).toFixed(3), viewY: +(p.viewY || 0).toFixed(2), moveFrac: +(p.moveFrac || 0).toFixed(2) };
+      },
       state: function () {
         var p = G.player;
         var b = G.bomb;

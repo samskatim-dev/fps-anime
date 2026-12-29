@@ -1,7 +1,7 @@
 // تعريف الأسلحة — كل القيم بالوحدات الدولية (متر/ثانية/درجات)
 window.WEAPONS = {
   rifle: {
-    id: 'rifle', ar: 'بندقية هجومية', code: 'AK-74', slot: 1,
+    id: 'rifle', ar: 'بندقية هجومية', code: 'M4-A1', slot: 1,
     dmg: 27, headMul: 2.2, rpm: 600, auto: true, mag: 30, reserve: 120, reload: 2.2,
     spread: 0.55, moveSpread: 1.0, bloom: 0.16, maxBloom: 1.6, recoilPitch: 0.58, recoilYaw: 0.26,
     range: 90, falloff: [22, 55, 0.6], pellets: 1, zoom: 1.35, sfx: 'rifle', kick: 0.045, price: 2700
@@ -54,10 +54,10 @@ window.GRENADES = {
 
 // متجر ما بين الجولات (اقتصاد v0.2)
 window.SHOP = [
-  { id: 'rifle',   kind: 'weapon', ar: 'AK-74',       sub: 'بندقية هجومية', price: 2700, icon: '🔫' },
-  { id: 'smg',     kind: 'weapon', ar: 'MP-9',        sub: 'رشاش خفيف',     price: 1500, icon: '🔫' },
-  { id: 'shotgun', kind: 'weapon', ar: 'M-12',        sub: 'شوزن قريب',     price: 1200, icon: '🔫' },
-  { id: 'sniper',  kind: 'weapon', ar: 'AWM',         sub: 'قنّاصة سكوب',   price: 4750, icon: '🎯' },
+  { id: 'rifle',   kind: 'weapon', ar: 'M4-A1',       sub: 'سلاح الشخصية (ثابت)', price: 2700, icon: '🔫' },
+  { id: 'smg',     kind: 'weapon', ar: 'MP-9',        sub: 'سلاح الشخصية (ثابت)', price: 1500, icon: '🔫' },
+  { id: 'shotgun', kind: 'weapon', ar: 'M-12',        sub: 'سلاح الشخصية (ثابت)', price: 1200, icon: '🔫' },
+  { id: 'sniper',  kind: 'weapon', ar: 'AWM',         sub: 'سلاح الشخصية (ثابت)', price: 4750, icon: '🎯' },
   { id: 'armor',   kind: 'armor',  ar: 'درع',         sub: '+١٠٠ درع',      price: 650,  icon: '🛡️' },
   { id: 'he',      kind: 'nade',   ar: 'قنبلة HE',    sub: 'أقصى ٢',        price: 300,  icon: '💣' },
   { id: 'flash',   kind: 'nade',   ar: 'فلاش',        sub: 'أقصى ٢',        price: 200,  icon: '✨' }
