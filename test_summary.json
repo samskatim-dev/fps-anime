@@ -1,0 +1,20 @@
+{
+ "when": "2026-12-29T08:06:58.040Z",
+ "passed": 30,
+ "failed": 9,
+ "total": 39,
+ "loadMs": 3648,
+ "fps": 6,
+ "failedChecks": [
+  "reload-completes: mag=31",
+  "weapon-swap: smg -> smg",
+  "weapon-swap-knife: smg",
+  "ads-zoom: ads=0 fov=74",
+  "jump: y=0 grounded=true",
+  "joystick-move: moved=0.76m from -6,14 to -6,13.24",
+  "round-2-starts: round=1 phase=roundEnd alive=3",
+  "player-death-spectate: alive=true respawnMsg=false",
+  "round-loss-on-wipe: phase=roundEnd scores=1-0"
+ ],
+ "fatal": null
+}
