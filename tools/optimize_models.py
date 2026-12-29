@@ -227,11 +227,11 @@ def optimize(src, dst, keep_anims=None, rename_anims=None, poses=None, max_tex=5
     save_glb(j, bytes(new_bin), dst)
     print('OK', src, '->', dst, round(os.path.getsize(dst)/1024), 'KB')
 
-KEEP_RE = r'idle|walk|run|jog|sprint|jump|fall|land|crouch|attack|punch|kick|shoot|hit|death|die|lose|strafe|roll|aim|reload'
+KEEP_RE = r'^(Idle_Loop|Walk_Loop|Jog_Fwd_Loop|Sprint_Loop|Jump_Start|Jump_Loop|Jump_Land|Crouch_Idle_Loop|Crouch_Fwd_Loop|Pistol_Shoot|Pistol_Aim_Neutral|Pistol_Reload|Hit_Chest|Death01|Roll)$'
 SPECS = [
   # v0.5 — أوبريترز واقعيين: Quaternius Universal Base Characters + UAL1/2 (٨٦ أنيميشن) -> نموذج خفيف بكليبات الحركة الأساسية
-  dict(id='operator_m', src='tmp/src/operator_m.glb', dst='models/operator_m.glb', max_tex=512, keep_anims_re=KEEP_RE),
-  dict(id='operator_f', src='tmp/src/operator_f.glb', dst='models/operator_f.glb', max_tex=512, keep_anims_re=KEEP_RE),
+  dict(id='operator_m', src='tmp/src/operator_m.glb', dst='models/operator_m.glb', max_tex=256, keep_anims_re=KEEP_RE),
+  dict(id='operator_f', src='tmp/src/operator_f.glb', dst='models/operator_f.glb', max_tex=256, keep_anims_re=KEEP_RE),
 ]
 
 
