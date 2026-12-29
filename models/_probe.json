@@ -1,0 +1,194 @@
+{
+ "when": "2026-12-29T08:06:28.128Z",
+ "models": {
+  "anya.glb": {
+   "sizeKB": 965,
+   "anims": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ],
+   "clips": 10,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 1,
+   "images": 1,
+   "tris": 15000
+  },
+  "gojo.glb": {
+   "sizeKB": 1694,
+   "anims": [],
+   "clips": 0,
+   "meshes": 12,
+   "skins": 1,
+   "materials": 8,
+   "images": 5,
+   "tris": 29199
+  },
+  "goku.glb": {
+   "sizeKB": 709,
+   "anims": [],
+   "clips": 0,
+   "meshes": 21,
+   "skins": 1,
+   "materials": 16,
+   "images": 14,
+   "tris": 13802
+  },
+  "itachi.glb": {
+   "sizeKB": 3377,
+   "anims": [
+    "Idle"
+   ],
+   "clips": 1,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 4,
+   "images": 4,
+   "tris": 38684
+  },
+  "luffy.glb": {
+   "sizeKB": 1598,
+   "anims": [],
+   "clips": 0,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 9,
+   "images": 6,
+   "tris": 26930
+  },
+  "naruto.glb": {
+   "sizeKB": 2153,
+   "anims": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ],
+   "clips": 10,
+   "meshes": 12,
+   "skins": 1,
+   "materials": 2,
+   "images": 2,
+   "tris": 16814
+  },
+  "rimuru.glb": {
+   "sizeKB": 978,
+   "anims": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ],
+   "clips": 10,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 1,
+   "images": 1,
+   "tris": 15000
+  },
+  "sanji.glb": {
+   "sizeKB": 2001,
+   "anims": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ],
+   "clips": 10,
+   "meshes": 2,
+   "skins": 1,
+   "materials": 2,
+   "images": 2,
+   "tris": 17999
+  },
+  "sukuna.glb": {
+   "sizeKB": 3088,
+   "anims": [
+    "ATTACK",
+    "FAST",
+    "idle",
+    "RT",
+    "WALK",
+    "Animation"
+   ],
+   "clips": 6,
+   "meshes": 3,
+   "skins": 1,
+   "materials": 3,
+   "images": 2,
+   "tris": 13764
+  },
+  "tanjiro.glb": {
+   "sizeKB": 1506,
+   "anims": [
+    "idle",
+    "walk",
+    "run",
+    "attack"
+   ],
+   "clips": 4,
+   "meshes": 2,
+   "skins": 1,
+   "materials": 3,
+   "images": 3,
+   "tris": 20021
+  },
+  "vegeta.glb": {
+   "sizeKB": 859,
+   "anims": [],
+   "clips": 0,
+   "meshes": 22,
+   "skins": 1,
+   "materials": 17,
+   "images": 11,
+   "tris": 17064
+  },
+  "zoro.glb": {
+   "sizeKB": 1539,
+   "anims": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ],
+   "clips": 10,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 3,
+   "images": 1,
+   "tris": 14548
+  }
+ }
+}
