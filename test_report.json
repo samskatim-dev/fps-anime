@@ -1,12 +1,12 @@
 {
- "when": "2026-12-29T08:20:52.648Z",
+ "when": "2026-12-29T08:43:58.212Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=3741 wallMs=4750"
+   "detail": "loadMs=2457 wallMs=3199"
   },
   {
    "name": "roster-12",
@@ -44,9 +44,54 @@
    "detail": "slots=6"
   },
   {
+   "name": "anims-clips",
+   "ok": true,
+   "detail": "modelsWithClips=8 idle=8 attack=7 run/walk=7"
+  },
+  {
+   "name": "anims-mapped",
+   "ok": true,
+   "detail": "idle=8 attack=7 run=7"
+  },
+  {
+   "name": "lobby-options",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "difficulty-cycle",
+   "ok": true,
+   "detail": "[\"medium\",{\"s\":\"hard\",\"txt\":\"الصعوبة: صعب\"}]"
+  },
+  {
+   "name": "default-mode-bomb-econ",
+   "ok": true,
+   "detail": "{\"mode\":\"bomb\",\"econ\":true}"
+  },
+  {
+   "name": "quality-high-shadows",
+   "ok": true,
+   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":5,\"calls\":68,\"tris\":34943,\"geometries\":144,\"textures\":12}"
+  },
+  {
+   "name": "quality-low-perf",
+   "ok": true,
+   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"calls\":68,\"tris\":34943,\"geometries\":144,\"textures\":12}"
+  },
+  {
+   "name": "quality-draw-calls",
+   "ok": true,
+   "detail": "calls=68 tris=34943"
+  },
+  {
+   "name": "sfx-v02",
+   "ok": true,
+   "detail": "all present"
+  },
+  {
    "name": "select-hero-naruto",
    "ok": true,
-   "detail": "[[\"naruto\",\"itachi\",\"sukuna\"],[\"goku\",\"anya\",\"sanji\"]]"
+   "detail": "[[\"naruto\",\"zoro\",\"sanji\"],[\"sukuna\",\"vegeta\",\"rimuru\"]]"
   },
   {
    "name": "hero-info",
@@ -56,12 +101,52 @@
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "naruto,itachi,sukuna,goku,anya,sanji"
+   "detail": "naruto,zoro,sanji,sukuna,vegeta,rimuru"
   },
   {
    "name": "match-start",
    "ok": true,
-   "detail": "match/countdown"
+   "detail": "match/buy"
+  },
+  {
+   "name": "buy-phase-opens",
+   "ok": true,
+   "detail": "phase=buy"
+  },
+  {
+   "name": "buy-money-start",
+   "ok": true,
+   "detail": "money=800"
+  },
+  {
+   "name": "shop-items",
+   "ok": true,
+   "detail": "items=7"
+  },
+  {
+   "name": "buy-rifle",
+   "ok": true,
+   "detail": "primary=rifle money=4100"
+  },
+  {
+   "name": "buy-armor-nades",
+   "ok": true,
+   "detail": "armor=100 he=1 flash=1"
+  },
+  {
+   "name": "buy-insufficient",
+   "ok": true,
+   "detail": "money=2950"
+  },
+  {
+   "name": "buy-tap-shop-ui",
+   "ok": true,
+   "detail": "primary=smg"
+  },
+  {
+   "name": "ready-starts-round",
+   "ok": true,
+   "detail": "countdown"
   },
   {
    "name": "fighters-6",
@@ -76,7 +161,7 @@
   {
    "name": "phase-live",
    "ok": true,
-   "detail": "live t=75"
+   "detail": "live t=80"
   },
   {
    "name": "fps-camera",
@@ -84,24 +169,39 @@
    "detail": "fov=74"
   },
   {
+   "name": "bot-anims-playing",
+   "ok": true,
+   "detail": "idle,idle,idle,,idle"
+  },
+  {
+   "name": "bomb-carried-round1",
+   "ok": true,
+   "detail": "{\"state\":\"carried\",\"x\":-6,\"z\":14,\"timer\":35,\"site\":null,\"carrier\":\"player\"}"
+  },
+  {
+   "name": "bomb-hud-visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "fire-touch-button",
    "ok": true,
-   "detail": "shots 0->1 mag 32->31"
+   "detail": "shots 0->2 mag 30->28"
   },
   {
    "name": "reload-starts",
    "ok": true,
-   "detail": "reloading=1.8"
+   "detail": "reloading=2.2"
   },
   {
    "name": "reload-completes",
    "ok": true,
-   "detail": "mag=32/32 reloading=0"
+   "detail": "mag=30/30 reloading=0"
   },
   {
    "name": "weapon-swap",
    "ok": true,
-   "detail": "smg -> pistol"
+   "detail": "rifle -> pistol"
   },
   {
    "name": "weapon-swap-knife",
@@ -111,7 +211,7 @@
   {
    "name": "ads-zoom",
    "ok": true,
-   "detail": "ads=0.7 fov=67.9"
+   "detail": "ads=0.7 fov=64.2"
   },
   {
    "name": "jump",
@@ -121,7 +221,7 @@
   {
    "name": "joystick-move",
    "ok": true,
-   "detail": "moved=1.26m from -6,14 to -6,12.74"
+   "detail": "moved=2.16m"
   },
   {
    "name": "touch-look",
@@ -134,19 +234,69 @@
    "detail": "movedBots=2 of 5"
   },
   {
-   "name": "round-win-on-eliminate",
+   "name": "he-thrown",
    "ok": true,
-   "detail": "scores=1-0 phase=roundEnd"
+   "detail": "he 1->0 active=1"
   },
   {
-   "name": "round-banner",
+   "name": "he-explodes",
    "ok": true,
-   "detail": "الجولة لك!"
+   "detail": "grenades=0 hp=77"
   },
   {
-   "name": "round-2-starts",
+   "name": "flash-blinds",
    "ok": true,
-   "detail": "round=2 phase=live alive=6"
+   "detail": "blindT=1.82 flashT=0.83"
+  },
+  {
+   "name": "plant-prompt",
+   "ok": true,
+   "detail": "actBtn visible=true"
+  },
+  {
+   "name": "bomb-planted",
+   "ok": true,
+   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":35,\"site\":\"A\",\"carrier\":null}"
+  },
+  {
+   "name": "bomb-explodes-wins",
+   "ok": true,
+   "detail": "phase=roundEnd scores=1-0 bomb=exploded"
+  },
+  {
+   "name": "bomb-exploded-state",
+   "ok": true,
+   "detail": "exploded"
+  },
+  {
+   "name": "round2-buy-opens",
+   "ok": true,
+   "detail": "phase=buy round=2"
+  },
+  {
+   "name": "round2-defender-side",
+   "ok": true,
+   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":-6.06,\"z\":-13.82,\"timer\":35,\"site\":null,\"carrier\":\"sukuna_1_0\"}"
+  },
+  {
+   "name": "debug-plant",
+   "ok": true,
+   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":34.9,\"site\":\"A\",\"carrier\":null}"
+  },
+  {
+   "name": "defuse-prompt",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "defuse-wins-defenders",
+   "ok": true,
+   "detail": "scores=2-0 bomb=defused"
+  },
+  {
+   "name": "player-board-tab",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "player-death-spectate",
@@ -156,7 +306,7 @@
   {
    "name": "round-loss-on-wipe",
    "ok": true,
-   "detail": "phase=roundEnd scores=1-1"
+   "detail": "phase=roundEnd scores=2-1"
   },
   {
    "name": "match-end",
@@ -176,7 +326,7 @@
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=6 (swiftshader headless)"
+   "detail": "fps=12.8 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -203,72 +353,107 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 175235
+   "size": 177022
   },
   {
    "name": "char_naruto",
    "file": "shots/char_naruto.jpg",
-   "size": 177727
+   "size": 179642
   },
   {
    "name": "char_itachi",
    "file": "shots/char_itachi.jpg",
-   "size": 176713
+   "size": 179083
   },
   {
    "name": "char_anya",
    "file": "shots/char_anya.jpg",
-   "size": 179296
+   "size": 180919
   },
   {
    "name": "02_lobby_naruto",
    "file": "shots/02_lobby_naruto.jpg",
-   "size": 177437
+   "size": 179262
   },
   {
-   "name": "03_countdown",
-   "file": "shots/03_countdown.jpg",
-   "size": 108751
+   "name": "03_buy",
+   "file": "shots/03_buy.jpg",
+   "size": 117158
+  },
+  {
+   "name": "03b_countdown",
+   "file": "shots/03b_countdown.jpg",
+   "size": 128727
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 114237
+   "size": 138044
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 114092
+   "size": 138291
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 119332
+   "size": 141531
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 121442
+   "size": 142005
   },
   {
-   "name": "08_round_win",
-   "file": "shots/08_round_win.jpg",
-   "size": 132249
+   "name": "07b_grenade",
+   "file": "shots/07b_grenade.jpg",
+   "size": 89075
+  },
+  {
+   "name": "07c_after_boom",
+   "file": "shots/07c_after_boom.jpg",
+   "size": 96939
+  },
+  {
+   "name": "07d_flash",
+   "file": "shots/07d_flash.jpg",
+   "size": 39528
+  },
+  {
+   "name": "08_bomb_planted",
+   "file": "shots/08_bomb_planted.jpg",
+   "size": 101904
+  },
+  {
+   "name": "08b_bomb_win",
+   "file": "shots/08b_bomb_win.jpg",
+   "size": 126955
+  },
+  {
+   "name": "08c_defused",
+   "file": "shots/08c_defused.jpg",
+   "size": 135170
+  },
+  {
+   "name": "08d_board",
+   "file": "shots/08d_board.jpg",
+   "size": 124943
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 124745
+   "size": 136763
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 46035
+   "size": 47401
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 177558
+   "size": 179371
   }
  ],
  "consoleErrors": [],
@@ -276,8 +461,8 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 3741,
- "loadWallMs": 4750,
+ "loadMs": 2457,
+ "loadWallMs": 3199,
  "roster": [
   {
    "id": "naruto",
@@ -400,10 +585,241 @@
    "thumb": true
   }
  ],
- "fps": 6,
+ "anims": {
+  "naruto": {
+   "clips": 10,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": true,
+   "names": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ]
+  },
+  "itachi": {
+   "clips": 1,
+   "idle": true,
+   "walk": false,
+   "run": false,
+   "attack": false,
+   "fall": false,
+   "names": [
+    "Idle"
+   ]
+  },
+  "luffy": {
+   "clips": 0,
+   "idle": false,
+   "walk": false,
+   "run": false,
+   "attack": false,
+   "fall": false,
+   "names": []
+  },
+  "zoro": {
+   "clips": 10,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": true,
+   "names": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ]
+  },
+  "gojo": {
+   "clips": 0,
+   "idle": false,
+   "walk": false,
+   "run": false,
+   "attack": false,
+   "fall": false,
+   "names": []
+  },
+  "sukuna": {
+   "clips": 6,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": false,
+   "names": [
+    "ATTACK",
+    "FAST",
+    "idle",
+    "RT",
+    "WALK",
+    "Animation"
+   ]
+  },
+  "goku": {
+   "clips": 0,
+   "idle": false,
+   "walk": false,
+   "run": false,
+   "attack": false,
+   "fall": false,
+   "names": []
+  },
+  "vegeta": {
+   "clips": 0,
+   "idle": false,
+   "walk": false,
+   "run": false,
+   "attack": false,
+   "fall": false,
+   "names": []
+  },
+  "tanjiro": {
+   "clips": 4,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": false,
+   "names": [
+    "idle",
+    "walk",
+    "run",
+    "attack"
+   ]
+  },
+  "sanji": {
+   "clips": 10,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": true,
+   "names": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ]
+  },
+  "anya": {
+   "clips": 10,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": true,
+   "names": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ]
+  },
+  "rimuru": {
+   "clips": 10,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": true,
+   "names": [
+    "attack",
+    "fall",
+    "hit",
+    "idle",
+    "jump",
+    "lose",
+    "run",
+    "swing",
+    "victory",
+    "wave"
+   ]
+  }
+ },
+ "graphics": {
+  "high": {
+   "quality": "high",
+   "shadows": true,
+   "shadowType": 2,
+   "pixelRatio": 1.75,
+   "toneMapping": 4,
+   "lights": 5,
+   "calls": 68,
+   "tris": 34943,
+   "geometries": 144,
+   "textures": 12
+  },
+  "low": {
+   "quality": "low",
+   "shadows": false,
+   "shadowType": 2,
+   "pixelRatio": 0.7,
+   "toneMapping": 4,
+   "lights": 2,
+   "calls": 68,
+   "tris": 34943,
+   "geometries": 144,
+   "textures": 12
+  },
+  "med": {
+   "quality": "med",
+   "shadows": false,
+   "shadowType": 2,
+   "pixelRatio": 1.1,
+   "toneMapping": 4,
+   "lights": 3,
+   "calls": 68,
+   "tris": 34943,
+   "geometries": 144,
+   "textures": 12
+  }
+ },
+ "beforePlant": {
+  "round": 1,
+  "phase": "live",
+  "attackerTeam": 0,
+  "bomb": {
+   "state": "carried",
+   "x": -6,
+   "z": 11.84,
+   "timer": 35,
+   "site": null,
+   "carrier": "player"
+  },
+  "player": true
+ },
+ "fps": 12.8,
  "summary": {
-  "passed": 39,
+  "passed": 69,
   "failed": 0,
-  "total": 39
+  "total": 69
  }
 }
