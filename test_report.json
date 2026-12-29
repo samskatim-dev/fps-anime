@@ -1,12 +1,12 @@
 {
- "when": "2026-12-29T08:13:25.159Z",
+ "when": "2026-12-29T08:20:52.648Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=3845 wallMs=4787"
+   "detail": "loadMs=3741 wallMs=4750"
   },
   {
    "name": "roster-12",
@@ -46,7 +46,7 @@
   {
    "name": "select-hero-naruto",
    "ok": true,
-   "detail": "[[\"naruto\",\"rimuru\",\"zoro\"],[\"luffy\",\"tanjiro\",\"gojo\"]]"
+   "detail": "[[\"naruto\",\"itachi\",\"sukuna\"],[\"goku\",\"anya\",\"sanji\"]]"
   },
   {
    "name": "hero-info",
@@ -56,7 +56,7 @@
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "naruto,rimuru,zoro,luffy,tanjiro,gojo"
+   "detail": "naruto,itachi,sukuna,goku,anya,sanji"
   },
   {
    "name": "match-start",
@@ -105,8 +105,8 @@
   },
   {
    "name": "weapon-swap-knife",
-   "ok": false,
-   "detail": "pistol"
+   "ok": true,
+   "detail": "knife"
   },
   {
    "name": "ads-zoom",
@@ -121,7 +121,7 @@
   {
    "name": "joystick-move",
    "ok": true,
-   "detail": "moved=1.01m from -6,14 to -6,12.99"
+   "detail": "moved=1.26m from -6,14 to -6,12.74"
   },
   {
    "name": "touch-look",
@@ -131,7 +131,7 @@
   {
    "name": "bots-move",
    "ok": true,
-   "detail": "movedBots=4 of 5"
+   "detail": "movedBots=2 of 5"
   },
   {
    "name": "round-win-on-eliminate",
@@ -155,13 +155,13 @@
   },
   {
    "name": "round-loss-on-wipe",
-   "ok": false,
-   "detail": "phase=live scores=1-0"
+   "ok": true,
+   "detail": "phase=roundEnd scores=1-1"
   },
   {
    "name": "match-end",
    "ok": true,
-   "detail": "phase=matchEnd scores=5-0 resultVisible=true"
+   "detail": "phase=matchEnd scores=5-1 resultVisible=true"
   },
   {
    "name": "result-title-win",
@@ -176,7 +176,7 @@
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=4.8 (swiftshader headless)"
+   "detail": "fps=6 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -203,72 +203,72 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 175381
+   "size": 175235
   },
   {
    "name": "char_naruto",
    "file": "shots/char_naruto.jpg",
-   "size": 177987
+   "size": 177727
   },
   {
    "name": "char_itachi",
    "file": "shots/char_itachi.jpg",
-   "size": 176719
+   "size": 176713
   },
   {
    "name": "char_anya",
    "file": "shots/char_anya.jpg",
-   "size": 178903
+   "size": 179296
   },
   {
    "name": "02_lobby_naruto",
    "file": "shots/02_lobby_naruto.jpg",
-   "size": 177813
+   "size": 177437
   },
   {
    "name": "03_countdown",
    "file": "shots/03_countdown.jpg",
-   "size": 108596
+   "size": 108751
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 114012
+   "size": 114237
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 113842
+   "size": 114092
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 119865
+   "size": 119332
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 118772
+   "size": 121442
   },
   {
    "name": "08_round_win",
    "file": "shots/08_round_win.jpg",
-   "size": 137490
+   "size": 132249
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 127586
+   "size": 124745
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 46027
+   "size": 46035
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 177676
+   "size": 177558
   }
  ],
  "consoleErrors": [],
@@ -276,8 +276,8 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 3845,
- "loadWallMs": 4787,
+ "loadMs": 3741,
+ "loadWallMs": 4750,
  "roster": [
   {
    "id": "naruto",
@@ -400,10 +400,10 @@
    "thumb": true
   }
  ],
- "fps": 4.8,
+ "fps": 6,
  "summary": {
-  "passed": 37,
-  "failed": 2,
+  "passed": 39,
+  "failed": 0,
   "total": 39
  }
 }
