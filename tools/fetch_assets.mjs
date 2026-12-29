@@ -1,0 +1,49 @@
+// تنزيل الشخصيات الـ١٢ + مكتبات three.js من روابط assets.json (يشتغل داخل GitHub Actions)
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets.json'), 'utf8'));
+const force = process.argv.includes('--force');
+
+async function download(url, dest, kind) {
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  if (!force && fs.existsSync(dest) && fs.statSync(dest).size > 1024) {
+    return { skipped: true, size: fs.statSync(dest).size };
+  }
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, { redirect: 'follow' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (kind === 'glb') {
+        if (buf.length < 1024 || buf.slice(0, 4).toString('ascii') !== 'glTF') throw new Error('not a GLB (' + buf.length + ' bytes)');
+      } else if (buf.length < 5000) {
+        throw new Error('too small (' + buf.length + ')');
+      }
+      fs.writeFileSync(dest, buf);
+      return { size: buf.length };
+    } catch (e) {
+      lastErr = e;
+      await new Promise(r => setTimeout(r, 1200 * attempt));
+    }
+  }
+  throw new Error('download failed: ' + url + ' — ' + (lastErr && lastErr.message));
+}
+
+let bad = 0;
+for (const l of cfg.lib || []) {
+  try {
+    const r = await download(l.url, path.join(ROOT, l.file), 'js');
+    console.log('LIB', l.file, r.skipped ? 'ok (cached)' : 'fetched', r.size);
+  } catch (e) { bad++; console.log('LIB FAIL', l.file, e.message); }
+}
+for (const m of cfg.models || []) {
+  try {
+    const r = await download(m.url, path.join(ROOT, m.file), 'glb');
+    console.log('MODEL', m.id, m.file, r.skipped ? 'ok (cached)' : 'fetched', (r.size / 1048576).toFixed(2) + 'MB');
+  } catch (e) { bad++; console.log('MODEL FAIL', m.id, e.message); }
+}
+if (bad) { console.error('FAILED downloads:', bad); process.exit(1); }
+console.log('all assets ready');
