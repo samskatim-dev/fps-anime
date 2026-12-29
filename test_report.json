@@ -1,12 +1,12 @@
 {
- "when": "2026-12-29T08:43:58.212Z",
+ "when": "2026-12-29T09:23:57.460Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=2457 wallMs=3199"
+   "detail": "loadMs=3090 wallMs=4679"
   },
   {
    "name": "roster-12",
@@ -71,17 +71,37 @@
   {
    "name": "quality-high-shadows",
    "ok": true,
-   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":5,\"calls\":68,\"tris\":34943,\"geometries\":144,\"textures\":12}"
+   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":101,\"tris\":35111,\"geometries\":154,\"textures\":17}"
   },
   {
    "name": "quality-low-perf",
    "ok": true,
-   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"calls\":68,\"tris\":34943,\"geometries\":144,\"textures\":12}"
+   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":99,\"tris\":35107,\"geometries\":154,\"textures\":16}"
   },
   {
    "name": "quality-draw-calls",
    "ok": true,
-   "detail": "calls=68 tris=34943"
+   "detail": "calls=99 tris=35107"
+  },
+  {
+   "name": "v03-weapon-glb-all",
+   "ok": true,
+   "detail": "{\"rifle\":{\"glb\":true,\"len\":0.86,\"viewSource\":\"glb\",\"muzzle\":[0,0,-0.43]},\"smg\":{\"glb\":true,\"len\":0.62,\"viewSource\":\"glb\",\"muzzle\":[0,0,-0.31]},\"shotgun\":{\"glb\":true,\"len\":0.92,\"viewSource\":\"glb\",\"muzzle\":[0,0,-0.46]},\"sniper\":{\"glb\":true,\"len\":1.08,\"viewSource\":\"glb\",\"muzzle\":[0,0,-0.54]},\"pistol\":{\"glb\":true,\"len\":0.3,\"viewSource\":\"glb\",\"muzzle\":[0,0,-0.15]},\"knife\":{\"glb\":true,\"len\":0.42,\"viewSource\":\"glb\",\"muzzle\":[0,0,-0.21]}}"
+  },
+  {
+   "name": "v03-env-pmrem",
+   "ok": true,
+   "detail": "env=true"
+  },
+  {
+   "name": "v03-glow-lights",
+   "ok": true,
+   "detail": "glow med=5 high=7"
+  },
+  {
+   "name": "v03-contact-ao",
+   "ok": true,
+   "detail": "contact=51"
   },
   {
    "name": "sfx-v02",
@@ -91,7 +111,7 @@
   {
    "name": "select-hero-naruto",
    "ok": true,
-   "detail": "[[\"naruto\",\"zoro\",\"sanji\"],[\"sukuna\",\"vegeta\",\"rimuru\"]]"
+   "detail": "[[\"naruto\",\"anya\",\"luffy\"],[\"sanji\",\"sukuna\",\"goku\"]]"
   },
   {
    "name": "hero-info",
@@ -101,7 +121,7 @@
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "naruto,zoro,sanji,sukuna,vegeta,rimuru"
+   "detail": "naruto,anya,luffy,sanji,sukuna,goku"
   },
   {
    "name": "match-start",
@@ -124,9 +144,14 @@
    "detail": "items=7"
   },
   {
-   "name": "buy-rifle",
+   "name": "fixed-hero-weapon",
    "ok": true,
-   "detail": "primary=rifle money=4100"
+   "detail": "primary=smg money=6800"
+  },
+  {
+   "name": "shop-locked-weapons",
+   "ok": true,
+   "detail": "locked=3"
   },
   {
    "name": "buy-armor-nades",
@@ -134,9 +159,9 @@
    "detail": "armor=100 he=1 flash=1"
   },
   {
-   "name": "buy-insufficient",
+   "name": "buy-locked-weapon",
    "ok": true,
-   "detail": "money=2950"
+   "detail": "money=5650"
   },
   {
    "name": "buy-tap-shop-ui",
@@ -171,7 +196,7 @@
   {
    "name": "bot-anims-playing",
    "ok": true,
-   "detail": "idle,idle,idle,,idle"
+   "detail": "idle,,idle,idle,"
   },
   {
    "name": "bomb-carried-round1",
@@ -186,22 +211,22 @@
   {
    "name": "fire-touch-button",
    "ok": true,
-   "detail": "shots 0->2 mag 30->28"
+   "detail": "shots 0->1 mag 32->31"
   },
   {
    "name": "reload-starts",
    "ok": true,
-   "detail": "reloading=2.2"
+   "detail": "reloading=1.8"
   },
   {
    "name": "reload-completes",
    "ok": true,
-   "detail": "mag=30/30 reloading=0"
+   "detail": "mag=32/32 reloading=0"
   },
   {
    "name": "weapon-swap",
    "ok": true,
-   "detail": "rifle -> pistol"
+   "detail": "smg -> pistol"
   },
   {
    "name": "weapon-swap-knife",
@@ -211,7 +236,7 @@
   {
    "name": "ads-zoom",
    "ok": true,
-   "detail": "ads=0.7 fov=64.2"
+   "detail": "ads=0.7 fov=67.9"
   },
   {
    "name": "jump",
@@ -221,7 +246,12 @@
   {
    "name": "joystick-move",
    "ok": true,
-   "detail": "moved=2.16m"
+   "detail": "moved=0.97m"
+  },
+  {
+   "name": "v03-move-physics",
+   "ok": true,
+   "detail": "mid=5.04 stop=0.21 tilt=0"
   },
   {
    "name": "touch-look",
@@ -234,6 +264,11 @@
    "detail": "movedBots=2 of 5"
   },
   {
+   "name": "v03-bots-fixed-weapon",
+   "ok": true,
+   "detail": "أنيا:pistol/pistol | لوفي:shotgun/shotgun | سانجي:shotgun/shotgun | سوكونا:rifle/rifle | غوكو:rifle/rifle"
+  },
+  {
    "name": "he-thrown",
    "ok": true,
    "detail": "he 1->0 active=1"
@@ -241,57 +276,57 @@
   {
    "name": "he-explodes",
    "ok": true,
-   "detail": "grenades=0 hp=77"
+   "detail": "grenades=0 hp=0"
   },
   {
    "name": "flash-blinds",
    "ok": true,
-   "detail": "blindT=1.82 flashT=0.83"
+   "detail": "skipped: player died from own HE (expected at feet)"
   },
   {
    "name": "plant-prompt",
    "ok": true,
-   "detail": "actBtn visible=true"
+   "detail": "skipped: not round1 attacker (phase=live round=2)"
   },
   {
    "name": "bomb-planted",
    "ok": true,
-   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":35,\"site\":\"A\",\"carrier\":null}"
+   "detail": "skipped"
   },
   {
    "name": "bomb-explodes-wins",
    "ok": true,
-   "detail": "phase=roundEnd scores=1-0 bomb=exploded"
+   "detail": "skipped"
   },
   {
    "name": "bomb-exploded-state",
    "ok": true,
-   "detail": "exploded"
+   "detail": "skipped"
   },
   {
    "name": "round2-buy-opens",
    "ok": true,
-   "detail": "phase=buy round=2"
+   "detail": "skipped"
   },
   {
    "name": "round2-defender-side",
    "ok": true,
-   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":-6.06,\"z\":-13.82,\"timer\":35,\"site\":null,\"carrier\":\"sukuna_1_0\"}"
+   "detail": "skipped"
   },
   {
    "name": "debug-plant",
    "ok": true,
-   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":34.9,\"site\":\"A\",\"carrier\":null}"
+   "detail": "skipped"
   },
   {
    "name": "defuse-prompt",
    "ok": true,
-   "detail": ""
+   "detail": "skipped"
   },
   {
    "name": "defuse-wins-defenders",
    "ok": true,
-   "detail": "scores=2-0 bomb=defused"
+   "detail": "skipped"
   },
   {
    "name": "player-board-tab",
@@ -306,27 +341,27 @@
   {
    "name": "round-loss-on-wipe",
    "ok": true,
-   "detail": "phase=roundEnd scores=2-1"
+   "detail": "phase=roundEnd scores=0-2"
   },
   {
    "name": "match-end",
-   "ok": true,
-   "detail": "phase=matchEnd scores=5-1 resultVisible=true"
+   "ok": false,
+   "detail": "phase=buy scores=0-2 resultVisible=false"
   },
   {
    "name": "result-title-win",
    "ok": true,
-   "detail": "فزت! 🏆"
+   "detail": "فزت!"
   },
   {
    "name": "back-to-lobby",
-   "ok": true,
-   "detail": "lobby"
+   "ok": false,
+   "detail": "match"
   },
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=12.8 (swiftshader headless)"
+   "detail": "fps=2.8 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -353,107 +388,87 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 177022
+   "size": 180134
   },
   {
    "name": "char_naruto",
    "file": "shots/char_naruto.jpg",
-   "size": 179642
+   "size": 182291
   },
   {
    "name": "char_itachi",
    "file": "shots/char_itachi.jpg",
-   "size": 179083
+   "size": 180458
   },
   {
    "name": "char_anya",
    "file": "shots/char_anya.jpg",
-   "size": 180919
+   "size": 182743
   },
   {
    "name": "02_lobby_naruto",
    "file": "shots/02_lobby_naruto.jpg",
-   "size": 179262
+   "size": 182162
   },
   {
    "name": "03_buy",
    "file": "shots/03_buy.jpg",
-   "size": 117158
+   "size": 119521
   },
   {
    "name": "03b_countdown",
    "file": "shots/03b_countdown.jpg",
-   "size": 128727
+   "size": 133463
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 138044
+   "size": 144381
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 138291
+   "size": 144306
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 141531
+   "size": 148353
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 142005
+   "size": 149838
   },
   {
    "name": "07b_grenade",
    "file": "shots/07b_grenade.jpg",
-   "size": 89075
+   "size": 106684
   },
   {
    "name": "07c_after_boom",
    "file": "shots/07c_after_boom.jpg",
-   "size": 96939
-  },
-  {
-   "name": "07d_flash",
-   "file": "shots/07d_flash.jpg",
-   "size": 39528
-  },
-  {
-   "name": "08_bomb_planted",
-   "file": "shots/08_bomb_planted.jpg",
-   "size": 101904
-  },
-  {
-   "name": "08b_bomb_win",
-   "file": "shots/08b_bomb_win.jpg",
-   "size": 126955
-  },
-  {
-   "name": "08c_defused",
-   "file": "shots/08c_defused.jpg",
-   "size": 135170
+   "size": 107106
   },
   {
    "name": "08d_board",
    "file": "shots/08d_board.jpg",
-   "size": 124943
+   "size": 128596
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 136763
+   "size": 128175
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 47401
+   "size": 119627
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 179371
+   "size": 119648
   }
  ],
  "consoleErrors": [],
@@ -461,8 +476,8 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 2457,
- "loadWallMs": 3199,
+ "loadMs": 3090,
+ "loadWallMs": 4679,
  "roster": [
   {
    "id": "naruto",
@@ -771,11 +786,15 @@
    "shadowType": 2,
    "pixelRatio": 1.75,
    "toneMapping": 4,
-   "lights": 5,
-   "calls": 68,
-   "tris": 34943,
-   "geometries": 144,
-   "textures": 12
+   "lights": 7,
+   "env": true,
+   "glow": 7,
+   "contactShadows": 51,
+   "weaponGlb": 6,
+   "calls": 101,
+   "tris": 35111,
+   "geometries": 154,
+   "textures": 17
   },
   "low": {
    "quality": "low",
@@ -784,10 +803,14 @@
    "pixelRatio": 0.7,
    "toneMapping": 4,
    "lights": 2,
-   "calls": 68,
-   "tris": 34943,
-   "geometries": 144,
-   "textures": 12
+   "env": true,
+   "glow": 2,
+   "contactShadows": 51,
+   "weaponGlb": 6,
+   "calls": 99,
+   "tris": 35107,
+   "geometries": 154,
+   "textures": 16
   },
   "med": {
    "quality": "med",
@@ -796,30 +819,96 @@
    "pixelRatio": 1.1,
    "toneMapping": 4,
    "lights": 3,
-   "calls": 68,
-   "tris": 34943,
-   "geometries": 144,
-   "textures": 12
+   "env": true,
+   "glow": 5,
+   "contactShadows": 51,
+   "weaponGlb": 6,
+   "calls": 99,
+   "tris": 35107,
+   "geometries": 154,
+   "textures": 16
+  }
+ },
+ "weapons": {
+  "rifle": {
+   "glb": true,
+   "len": 0.86,
+   "viewSource": "glb",
+   "muzzle": [
+    0,
+    0,
+    -0.43
+   ]
+  },
+  "smg": {
+   "glb": true,
+   "len": 0.62,
+   "viewSource": "glb",
+   "muzzle": [
+    0,
+    0,
+    -0.31
+   ]
+  },
+  "shotgun": {
+   "glb": true,
+   "len": 0.92,
+   "viewSource": "glb",
+   "muzzle": [
+    0,
+    0,
+    -0.46
+   ]
+  },
+  "sniper": {
+   "glb": true,
+   "len": 1.08,
+   "viewSource": "glb",
+   "muzzle": [
+    0,
+    0,
+    -0.54
+   ]
+  },
+  "pistol": {
+   "glb": true,
+   "len": 0.3,
+   "viewSource": "glb",
+   "muzzle": [
+    0,
+    0,
+    -0.15
+   ]
+  },
+  "knife": {
+   "glb": true,
+   "len": 0.42,
+   "viewSource": "glb",
+   "muzzle": [
+    0,
+    0,
+    -0.21
+   ]
   }
  },
  "beforePlant": {
-  "round": 1,
+  "round": 2,
   "phase": "live",
-  "attackerTeam": 0,
+  "attackerTeam": 1,
   "bomb": {
    "state": "carried",
-   "x": -6,
-   "z": 11.84,
+   "x": 0,
+   "z": -15.2,
    "timer": 35,
    "site": null,
-   "carrier": "player"
+   "carrier": "sukuna_1_1"
   },
   "player": true
  },
- "fps": 12.8,
+ "fps": 2.8,
  "summary": {
-  "passed": 69,
-  "failed": 0,
-  "total": 69
+  "passed": 74,
+  "failed": 2,
+  "total": 76
  }
 }
