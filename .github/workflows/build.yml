@@ -1,0 +1,89 @@
+name: build-test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'assets.json'
+      - 'index.html'
+      - 'js/**'
+      - 'tools/**'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch anime GLB models + three.js libs
+        run: node tools/fetch_assets.mjs
+      - name: Optimize raw models (luffy tanjiro goku vegeta)
+        run: |
+          python3 -m pip install --quiet pillow numpy
+          python3 tools/optimize_models.py
+      - name: Probe models (animations, tris, sizes)
+        run: node tools/probe_models.mjs
+      - name: Commit fetched assets
+        run: |
+          git config user.name "pally-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add lib models
+          git diff --cached --quiet || git commit -m "assets: fetch anime roster + libs [skip ci]"
+          git pull --rebase origin main || true
+          git push origin main || true
+
+  test:
+    needs: fetch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install puppeteer-core
+        run: |
+          mkdir -p /tmp/pt && cd /tmp/pt && npm init -y >/dev/null 2>&1 && npm i puppeteer-core@23 >/dev/null 2>&1
+          cp "$GITHUB_WORKSPACE/tools/game_test.mjs" /tmp/pt/test.mjs
+      - name: Serve repo on 8123
+        run: |
+          (cd "$GITHUB_WORKSPACE" && nohup python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/http.log 2>&1 &)
+          for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsS http://127.0.0.1:8123/index.html >/dev/null && break; sleep 1; done
+      - name: Run browser test (844x390 landscape, touch + keyboard + rounds)
+        env:
+          DEMO_ROOT: ${{ github.workspace }}
+          DEMO_URL: http://127.0.0.1:8123/
+        run: node /tmp/pt/test.mjs
+      - name: Commit shots + report
+        if: always()
+        run: |
+          git config user.name "pally-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add shots test_report.json test_summary.json models/_probe.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "test: report + screenshots [skip ci]"
+          git pull --rebase origin main || true
+          git push origin main || true
+      - name: Upload shots artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: |
+            shots
+            test_report.json
+            test_summary.json
+          if-no-files-found: ignore
