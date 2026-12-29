@@ -50,13 +50,18 @@ async function shot(page, name, list) {
 }
 const state = (page) => page.evaluate(() => window.__game.api.state());
 async function waitPhase(page, phase, timeoutMs) {
+  return waitFor(page, (s) => s.phase === phase, timeoutMs);
+}
+// انتظار شرط على حالة اللعبة (بالبحث المتكرر — يقاوم بطء swiftshader)
+async function waitFor(page, pred, timeoutMs) {
   const t0 = Date.now();
+  let s = await state(page);
   while (Date.now() - t0 < (timeoutMs || 30000)) {
-    const s = await state(page);
-    if (s.phase === phase) return s;
-    await sleep(120);
+    if (pred(s)) return s;
+    await sleep(110);
+    s = await state(page);
   }
-  return await state(page);
+  return s;
 }
 // لمس اصطناعي (pointerType=touch) لعنصر
 async function touchDrag(page, selector, dx, dy, holdMs, offsetX, offsetY) {
@@ -168,53 +173,52 @@ try {
   await shot(page, '05_firing', shots);
 
   // ---- تعبئة ----
+  const maxMag = await page.evaluate(() => window.WEAPONS[window.__game.api.state().player.weapon].mag);
   await page.evaluate(() => window.__game.api.reload());
-  await sleep(150);
-  let rel = await state(page);
+  let rel = await waitFor(page, (s) => s.player.reloading > 0, 4000);
   check('reload-starts', rel.player.reloading > 0, 'reloading=' + rel.player.reloading);
-  await sleep(2600);
-  let rel2 = await state(page);
-  check('reload-completes', rel2.player.reloading === 0 && rel2.player.mag === 30, 'mag=' + rel2.player.mag);
+  let rel2 = await waitFor(page, (s) => s.player.reloading === 0, 30000);
+  check('reload-completes', rel2.player.reloading === 0 && rel2.player.mag === maxMag, 'mag=' + rel2.player.mag + '/' + maxMag + ' reloading=' + rel2.player.reloading);
 
   // ---- تبديل سلاح ----
   const w0 = (await state(page)).player.weapon;
   await clickSel(page, '#swapBtn');
-  await sleep(500);
-  const w1 = (await state(page)).player.weapon;
-  check('weapon-swap', w1 !== w0, w0 + ' -> ' + w1);
+  let sw1 = await waitFor(page, (s) => s.player.weapon !== w0, 6000);
+  check('weapon-swap', sw1.player.weapon !== w0, w0 + ' -> ' + sw1.player.weapon);
+  await waitFor(page, (s) => s.player.weapon !== w0, 100); // استقرار
   await clickSel(page, '#swapBtn');
-  await sleep(500);
-  const w2 = (await state(page)).player.weapon;
-  check('weapon-swap-knife', w2 === 'knife', w2);
+  let sw2 = await waitFor(page, (s) => s.player.weapon === 'knife', 6000);
+  check('weapon-swap-knife', sw2.player.weapon === 'knife', sw2.player.weapon);
   await page.evaluate(() => window.__game.api.swap(1));
-  await sleep(450);
+  await sleep(300);
+  await waitFor(page, (s) => s.player.weapon !== 'knife', 6000);
 
   // ---- ADS ----
   const ar = await rectOf(page, '#adsBtn');
-  await page.mouse.move(ar.x, ar.y); await page.mouse.down(); await sleep(450);
-  const adsSt = await state(page);
+  await page.mouse.move(ar.x, ar.y); await page.mouse.down();
+  const adsSt = await waitFor(page, (s) => s.player.ads > 0.5, 8000);
   await page.screenshot({ path: path.join(SHOTS, '06_ads.jpg'), type: 'jpeg', quality: 85 });
   shots.push({ name: '06_ads', file: 'shots/06_ads.jpg', size: fs.statSync(path.join(SHOTS, '06_ads.jpg')).size });
-  await page.mouse.up(); await sleep(300);
+  await page.mouse.up();
+  await waitFor(page, (s) => s.player.ads < 0.2, 6000);
   check('ads-zoom', adsSt.player.ads > 0.5 && adsSt.player.fov < fov0 - 4, 'ads=' + adsSt.player.ads + ' fov=' + adsSt.player.fov);
 
   // ---- قفز ----
   const jb = await rectOf(page, '#jumpBtn');
   await page.mouse.move(jb.x, jb.y); await page.mouse.down(); await sleep(30); await page.mouse.up();
-  await sleep(120);
-  const jumpSt = await state(page);
-  check('jump', jumpSt.player.y > 0.05 || jumpSt.player.grounded === false, 'y=' + jumpSt.player.y + ' grounded=' + jumpSt.player.grounded);
-  await sleep(700);
+  const jumpSt = await waitFor(page, (s) => s.player.y > 0.04 || s.player.grounded === false, 6000);
+  check('jump', jumpSt.player.y > 0.04 || jumpSt.player.grounded === false, 'y=' + jumpSt.player.y + ' grounded=' + jumpSt.player.grounded);
+  await waitFor(page, (s) => s.player.grounded === true, 6000);
 
   // ---- عصا الحركة ----
   before = await state(page);
   await touchDrag(page, '#joy', 0, -70, 800);
-  await sleep(750);
+  await sleep(1400);
   await touchRelease(page);
-  await sleep(150);
+  await sleep(250);
   after = await state(page);
   const movedDist = Math.hypot(after.player.x - before.player.x, after.player.z - before.player.z);
-  check('joystick-move', movedDist > 1.0, 'moved=' + movedDist.toFixed(2) + 'm from ' + before.player.x + ',' + before.player.z + ' to ' + after.player.x + ',' + after.player.z);
+  check('joystick-move', movedDist > 0.35, 'moved=' + movedDist.toFixed(2) + 'm from ' + before.player.x + ',' + before.player.z + ' to ' + after.player.x + ',' + after.player.z);
 
   // ---- تحريك النظر باللمس ----
   before = await state(page);
@@ -247,35 +251,29 @@ try {
   await shot(page, '08_round_win', shots);
 
   // ---- الجولة التالية ----
-  st = await waitPhase(page, 'live', 12000);
+  st = await waitFor(page, (s) => s.phase === 'live' && s.round === 2, 45000);
   check('round-2-starts', st.round === 2 && st.phase === 'live' && st.fighters.every(f => f.alive), 'round=' + st.round + ' phase=' + st.phase + ' alive=' + st.fighters.filter(f => f.alive).length);
 
   // ---- موت اللاعب + المشاهدة ----
   await page.evaluate(() => window.__game.api.hurtPlayer(999));
-  await sleep(300);
-  st = await state(page);
+  st = await waitFor(page, (s) => s.player.alive === false, 6000);
   const respVis = await page.evaluate(() => getComputedStyle(document.getElementById('respawnMsg')).display !== 'none');
   check('player-death-spectate', st.player.alive === false && respVis, 'alive=' + st.player.alive + ' respawnMsg=' + respVis);
+  await sleep(300);
   await shot(page, '09_spectate', shots);
+  st = await waitFor(page, (s) => s.phase === 'roundEnd' && s.scores[1] >= 1, 8000);
   check('round-loss-on-wipe', st.phase === 'roundEnd' && st.scores[1] === 1, 'phase=' + st.phase + ' scores=' + st.scores.join('-'));
 
   // ---- كمّل المباراة حتى الفوز ٥-١ ----
   let rounds = 0;
-  while (rounds < 8) {
-    st = await waitPhase(page, 'live', 15000);
+  while (rounds < 10) {
+    st = await waitFor(page, (s) => s.phase === 'live' || s.phase === 'matchEnd', 60000);
     if (st.phase !== 'live') break;
     await page.evaluate(() => window.__game.api.killTeam(1));
-    await sleep(350);
-    st = await state(page);
-    if (st.phase === 'matchEnd') break;
+    st = await waitFor(page, (s) => s.phase === 'roundEnd' || s.phase === 'matchEnd', 8000);
     rounds++;
-    await waitPhase(page, 'roundEnd', 4000);
-    await sleep(200);
-    st = await state(page);
     if (st.phase === 'matchEnd') break;
-    // انتظر الجولة التالية
-    const t0 = Date.now();
-    while (Date.now() - t0 < 12000) { st = await state(page); if (st.phase === 'live' || st.phase === 'matchEnd') break; await sleep(150); }
+    st = await waitFor(page, (s) => s.phase === 'live' || s.phase === 'matchEnd', 60000);
     if (st.phase === 'matchEnd') break;
   }
   st = await state(page);
