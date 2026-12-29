@@ -1,13 +1,13 @@
 {
- "when": "2026-12-29T09:51:39.713Z",
+ "when": "2026-12-29T10:04:42.042Z",
  "passed": 75,
  "failed": 2,
  "total": 77,
- "loadMs": 3147,
- "fps": 3.6,
+ "loadMs": 4190,
+ "fps": 3.2,
  "failedChecks": [
-  "round-loss-on-wipe: phase=live scores=0-0",
-  "no-console-errors: Failed to load resource: the server responded with a status of 404 (File not found) | Failed to load resource: the server responded with a status of 404 (File not found) | Failed to load resource: the server responded with a status of 404 (File not found)"
+  "player-death-spectate: alive=true respawnMsg=false",
+  "round-loss-on-wipe: phase=countdown scores=2-0"
  ],
  "fatal": null
 }
