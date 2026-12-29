@@ -1,5 +1,5 @@
 {
- "when": "2026-12-29T11:53:59.163Z",
+ "when": "2026-12-29T12:05:05.827Z",
  "models": {
   "anya.glb": {
    "sizeKB": 965,
@@ -21,6 +21,32 @@
    "materials": 1,
    "images": 1,
    "tris": 15000
+  },
+  "donor.glb": {
+   "sizeKB": 1071,
+   "anims": [
+    "Crouch_Fwd_Loop",
+    "Crouch_Idle_Loop",
+    "Death01",
+    "Hit_Chest",
+    "Idle_Loop",
+    "Jog_Fwd_Loop",
+    "Jump_Land",
+    "Jump_Loop",
+    "Jump_Start",
+    "Pistol_Aim_Neutral",
+    "Pistol_Reload",
+    "Pistol_Shoot",
+    "Roll",
+    "Sprint_Loop",
+    "Walk_Loop"
+   ],
+   "clips": 15,
+   "meshes": 3,
+   "skins": 1,
+   "materials": 3,
+   "images": 7,
+   "tris": 14318
   },
   "gojo.glb": {
    "sizeKB": 1694,
@@ -85,57 +111,89 @@
    "images": 2,
    "tris": 16814
   },
-  "operator_f.glb": {
-   "sizeKB": 1340,
+  "op_desert.glb": {
+   "sizeKB": 1196,
    "anims": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run"
    ],
-   "clips": 15,
-   "meshes": 3,
+   "clips": 3,
+   "meshes": 1,
    "skins": 1,
-   "materials": 3,
-   "images": 7,
-   "tris": 15060
+   "materials": 13,
+   "images": 10,
+   "tris": 15992
   },
-  "operator_m.glb": {
-   "sizeKB": 1071,
+  "op_infantry.glb": {
+   "sizeKB": 1450,
    "anims": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run"
    ],
-   "clips": 15,
-   "meshes": 3,
+   "clips": 3,
+   "meshes": 1,
    "skins": 1,
-   "materials": 3,
+   "materials": 13,
+   "images": 9,
+   "tris": 17460
+  },
+  "op_jungle.glb": {
+   "sizeKB": 1113,
+   "anims": [
+    "Idle",
+    "Walk",
+    "Run"
+   ],
+   "clips": 3,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 12,
+   "images": 10,
+   "tris": 15572
+  },
+  "op_medic.glb": {
+   "sizeKB": 1466,
+   "anims": [
+    "Idle",
+    "Walk",
+    "Run"
+   ],
+   "clips": 3,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 12,
+   "images": 9,
+   "tris": 17188
+  },
+  "op_pilot.glb": {
+   "sizeKB": 947,
+   "anims": [
+    "Idle",
+    "Walk",
+    "Run"
+   ],
+   "clips": 3,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 11,
    "images": 7,
-   "tris": 14318
+   "tris": 15108
+  },
+  "op_tank.glb": {
+   "sizeKB": 1371,
+   "anims": [
+    "Idle",
+    "Walk",
+    "Run"
+   ],
+   "clips": 3,
+   "meshes": 1,
+   "skins": 1,
+   "materials": 11,
+   "images": 7,
+   "tris": 16940
   },
   "rimuru.glb": {
    "sizeKB": 978,
