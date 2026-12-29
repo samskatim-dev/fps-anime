@@ -53,19 +53,22 @@ jobs:
                   print('patched', cur_path)
           while i < len(lines):
               L = lines[i]
-              if L.startswith('--- a/'):
+              if L.startswith('+++ b/'):
                   flush()
                   cur_path = L[6:].strip()
-                  i += 2
                   f = open(cur_path, encoding='utf-8').read().splitlines(keepends=True)
                   delta = 0
+                  i += 1
               elif L.startswith('@@'):
-                  m = re.match(r'@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@', L)
-                  start = int(m.group(1)) - 1 + delta
+                  m = re.match(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@', L)
+                  ostart = int(m.group(1)); ocnt = int(m.group(2) or 1)
+                  nstart = int(m.group(3)); ncnt = int(m.group(4) or 1)
+                  start = ostart - 1 + delta
+                  assert start == nstart - 1, ('newstart', cur_path, L, start)
                   i += 1
                   old = []
                   new = []
-                  while i < len(lines) and not lines[i].startswith('@@') and not lines[i].startswith('--- a/'):
+                  while len(old) < ocnt or len(new) < ncnt:
                       p = lines[i]
                       if p.startswith('+'):
                           new.append(p[1:])
@@ -76,9 +79,9 @@ jobs:
                       elif p.startswith('\\'):
                           pass
                       else:
-                          break
+                          raise Exception(('badline', cur_path, repr(p)))
                       i += 1
-                  assert f[start:start+len(old)] == old, ('mismatch', cur_path, start, len(old), f[start:start+len(old)], old)
+                  assert f[start:start+len(old)] == old, ('mismatch', cur_path, start, len(old), L)
                   f[start:start+len(old)] = new
                   delta += len(new) - len(old)
               else:
