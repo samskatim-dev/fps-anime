@@ -1,12 +1,12 @@
 {
- "when": "2026-12-29T08:06:58.040Z",
+ "when": "2026-12-29T08:13:25.159Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=3648 wallMs=4490"
+   "detail": "loadMs=3845 wallMs=4787"
   },
   {
    "name": "roster-12",
@@ -46,7 +46,7 @@
   {
    "name": "select-hero-naruto",
    "ok": true,
-   "detail": "[[\"naruto\",\"sanji\",\"vegeta\"],[\"tanjiro\",\"sukuna\",\"zoro\"]]"
+   "detail": "[[\"naruto\",\"rimuru\",\"zoro\"],[\"luffy\",\"tanjiro\",\"gojo\"]]"
   },
   {
    "name": "hero-info",
@@ -56,7 +56,7 @@
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "naruto,sanji,vegeta,tanjiro,sukuna,zoro"
+   "detail": "naruto,rimuru,zoro,luffy,tanjiro,gojo"
   },
   {
    "name": "match-start",
@@ -91,37 +91,37 @@
   {
    "name": "reload-starts",
    "ok": true,
-   "detail": "reloading=1.75"
+   "detail": "reloading=1.8"
   },
   {
    "name": "reload-completes",
-   "ok": false,
-   "detail": "mag=31"
+   "ok": true,
+   "detail": "mag=32/32 reloading=0"
   },
   {
    "name": "weapon-swap",
-   "ok": false,
-   "detail": "smg -> smg"
+   "ok": true,
+   "detail": "smg -> pistol"
   },
   {
    "name": "weapon-swap-knife",
    "ok": false,
-   "detail": "smg"
+   "detail": "pistol"
   },
   {
    "name": "ads-zoom",
-   "ok": false,
-   "detail": "ads=0 fov=74"
+   "ok": true,
+   "detail": "ads=0.7 fov=67.9"
   },
   {
    "name": "jump",
-   "ok": false,
-   "detail": "y=0 grounded=true"
+   "ok": true,
+   "detail": "y=0.32 grounded=false"
   },
   {
    "name": "joystick-move",
-   "ok": false,
-   "detail": "moved=0.76m from -6,14 to -6,13.24"
+   "ok": true,
+   "detail": "moved=1.01m from -6,14 to -6,12.99"
   },
   {
    "name": "touch-look",
@@ -145,18 +145,18 @@
   },
   {
    "name": "round-2-starts",
-   "ok": false,
-   "detail": "round=1 phase=roundEnd alive=3"
+   "ok": true,
+   "detail": "round=2 phase=live alive=6"
   },
   {
    "name": "player-death-spectate",
-   "ok": false,
-   "detail": "alive=true respawnMsg=false"
+   "ok": true,
+   "detail": "alive=false respawnMsg=true"
   },
   {
    "name": "round-loss-on-wipe",
    "ok": false,
-   "detail": "phase=roundEnd scores=1-0"
+   "detail": "phase=live scores=1-0"
   },
   {
    "name": "match-end",
@@ -176,7 +176,7 @@
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=6 (swiftshader headless)"
+   "detail": "fps=4.8 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -203,72 +203,72 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 175997
+   "size": 175381
   },
   {
    "name": "char_naruto",
    "file": "shots/char_naruto.jpg",
-   "size": 178713
+   "size": 177987
   },
   {
    "name": "char_itachi",
    "file": "shots/char_itachi.jpg",
-   "size": 177653
+   "size": 176719
   },
   {
    "name": "char_anya",
    "file": "shots/char_anya.jpg",
-   "size": 180350
+   "size": 178903
   },
   {
    "name": "02_lobby_naruto",
    "file": "shots/02_lobby_naruto.jpg",
-   "size": 178421
+   "size": 177813
   },
   {
    "name": "03_countdown",
    "file": "shots/03_countdown.jpg",
-   "size": 111020
+   "size": 108596
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 117350
+   "size": 114012
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 117250
+   "size": 113842
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 123820
+   "size": 119865
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 122452
+   "size": 118772
   },
   {
    "name": "08_round_win",
    "file": "shots/08_round_win.jpg",
-   "size": 140778
+   "size": 137490
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 128828
+   "size": 127586
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 47014
+   "size": 46027
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 178463
+   "size": 177676
   }
  ],
  "consoleErrors": [],
@@ -276,8 +276,8 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 3648,
- "loadWallMs": 4490,
+ "loadMs": 3845,
+ "loadWallMs": 4787,
  "roster": [
   {
    "id": "naruto",
@@ -400,10 +400,10 @@
    "thumb": true
   }
  ],
- "fps": 6,
+ "fps": 4.8,
  "summary": {
-  "passed": 30,
-  "failed": 9,
+  "passed": 37,
+  "failed": 2,
   "total": 39
  }
 }
