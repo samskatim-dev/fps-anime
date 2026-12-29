@@ -32,7 +32,7 @@ jobs:
         run: |
           if [ -f tools/v03_patch.part1 ]; then
             python3 - <<'PY'
-          import base64, lzma
+          import base64, lzma, re
           s = ''
           for n in (1, 2, 3):
               try:
@@ -41,11 +41,41 @@ jobs:
                   continue
               t = t.replace('B64BEGIN', '').replace('B64END', '')
               s += ''.join(t.split())
-          raw = lzma.decompress(base64.b64decode(s))
-          open('/tmp/v03.patch', 'wb').write(raw)
-          print('patch decoded', len(raw))
+          txt = lzma.decompress(base64.b64decode(s)).decode('utf-8')
+          lines = txt.splitlines(keepends=True)
+          i = 0
+          while i < len(lines):
+              L = lines[i]
+              if L.startswith('--- a/'):
+                  path = L[6:].strip()
+                  i += 2
+                  f = open(path, encoding='utf-8').read().splitlines(keepends=True)
+                  while i < len(lines) and lines[i].startswith('@@'):
+                      m = re.match(r'@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@', lines[i])
+                      start = int(m.group(1)) - 1
+                      i += 1
+                      old = []
+                      new = []
+                      while i < len(lines) and not lines[i].startswith('@@') and not lines[i].startswith('--- a/'):
+                          p = lines[i]
+                          if p.startswith('+'):
+                              new.append(p[1:])
+                          elif p.startswith('-'):
+                              old.append(p[1:])
+                          elif p.startswith(' '):
+                              old.append(p[1:]); new.append(p[1:])
+                          elif p.startswith('\\'):
+                              pass
+                          else:
+                              break
+                          i += 1
+                      assert f[start:start+len(old)] == old, ('mismatch', path, start)
+                      f[start:start+len(old)] = new
+                  open(path, 'w', encoding='utf-8').write(''.join(f))
+                  print('patched', path)
+              else:
+                  i += 1
           PY
-            git apply --whitespace=nowarn /tmp/v03.patch
             rm -f tools/v03_patch.part1 tools/v03_patch.part2 tools/v03_patch.part3
             git add -A
             git config user.name "pally-build"
