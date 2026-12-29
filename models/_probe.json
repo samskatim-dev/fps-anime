@@ -1,5 +1,5 @@
 {
- "when": "2026-12-29T11:38:22.131Z",
+ "when": "2026-12-29T11:53:59.163Z",
  "models": {
   "anya.glb": {
    "sizeKB": 965,
@@ -86,7 +86,7 @@
    "tris": 16814
   },
   "operator_f.glb": {
-   "sizeKB": 15735,
+   "sizeKB": 1340,
    "anims": [
     "Crouch_Fwd_Loop",
     "Crouch_Idle_Loop",
@@ -112,7 +112,7 @@
    "tris": 15060
   },
   "operator_m.glb": {
-   "sizeKB": 15468,
+   "sizeKB": 1071,
    "anims": [
     "Crouch_Fwd_Loop",
     "Crouch_Idle_Loop",
