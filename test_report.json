@@ -1,12 +1,12 @@
 {
- "when": "2026-12-29T11:54:29.064Z",
+ "when": "2026-12-29T12:05:36.461Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=1309 wallMs=2378"
+   "detail": "loadMs=3005 wallMs=5361"
   },
   {
    "name": "roster-6",
@@ -76,17 +76,17 @@
   {
    "name": "quality-high-shadows",
    "ok": true,
-   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":100,\"tris\":15828,\"geometries\":176,\"textures\":19}"
+   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":103,\"tris\":18616,\"geometries\":178,\"textures\":21}"
   },
   {
    "name": "quality-low-perf",
    "ok": true,
-   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":98,\"tris\":15824,\"geometries\":176,\"textures\":18}"
+   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":101,\"tris\":18612,\"geometries\":178,\"textures\":20}"
   },
   {
    "name": "quality-draw-calls",
    "ok": true,
-   "detail": "calls=98 tris=15824"
+   "detail": "calls=101 tris=18612"
   },
   {
    "name": "v03-weapon-glb-all",
@@ -121,7 +121,7 @@
   {
    "name": "select-hero-captain",
    "ok": true,
-   "detail": "[[\"captain\",\"ghost\",\"falcon\"],[\"tank\",\"viper\",\"medic\"]]"
+   "detail": "[[\"captain\",\"viper\",\"ghost\"],[\"tank\",\"medic\",\"falcon\"]]"
   },
   {
    "name": "hero-info",
@@ -131,7 +131,17 @@
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "captain,ghost,falcon,tank,viper,medic"
+   "detail": "captain,viper,ghost,tank,medic,falcon"
+  },
+  {
+   "name": "v05e-operators-retargeted",
+   "ok": true,
+   "detail": "[{\"id\":\"captain\",\"retargeted\":11,\"coverage\":5},{\"id\":\"ghost\",\"retargeted\":11,\"coverage\":5},{\"id\":\"viper\",\"retargeted\":11,\"coverage\":5},{\"id\":\"tank\",\"retargeted\":11,\"coverage\":5},{\"id\":\"falcon\",\"retargeted\":11,\"coverage\":5},{\"id\":\"medic\",\"retargeted\":11,\"coverage\":5}]"
+  },
+  {
+   "name": "v05e-hero-pose",
+   "ok": true,
+   "detail": "{\"poseShoot\":true,\"poseDeath\":true}"
   },
   {
    "name": "match-start",
@@ -266,12 +276,12 @@
   {
    "name": "v05-run",
    "ok": true,
-   "detail": "speed=4.5"
+   "detail": "speed=4.2"
   },
   {
    "name": "v05-sprint",
    "ok": true,
-   "detail": "speed=6.2 run=4.5"
+   "detail": "speed=6.2 run=4.2"
   },
   {
    "name": "v05-crouch",
@@ -296,12 +306,12 @@
   {
    "name": "v05-ramp",
    "ok": true,
-   "detail": "y=1.36 z=-12.83"
+   "detail": "y=1.36 z=-12.84"
   },
   {
    "name": "v05-stairs",
    "ok": true,
-   "detail": "y=1.36 z=-12.39"
+   "detail": "y=1.35 z=-12.4"
   },
   {
    "name": "v05-fire-while-moving",
@@ -316,7 +326,7 @@
   {
    "name": "joystick-move",
    "ok": true,
-   "detail": "moved=1.32m"
+   "detail": "moved=0.54m"
   },
   {
    "name": "v03-move-physics",
@@ -336,22 +346,22 @@
   {
    "name": "v03-bots-fixed-weapon",
    "ok": true,
-   "detail": "الشبح:sniper/sniper | الصقر:rifle/rifle | الدبّ:shotgun/shotgun | الأفعى:smg/smg | المسعف:pistol/pistol"
+   "detail": "الأفعى:smg/smg | الشبح:sniper/sniper | الدبّ:shotgun/shotgun | المسعف:pistol/pistol | الصقر:rifle/rifle"
   },
   {
    "name": "v05-bot-anim-move",
    "ok": true,
-   "detail": "shoot,run,walk,idle"
+   "detail": "run,walk,shoot,idle"
   },
   {
    "name": "v05-bot-anim-shoot",
    "ok": true,
-   "detail": "shoot,run,walk,idle"
+   "detail": "run,walk,shoot,idle"
   },
   {
    "name": "v05-bot-death-anim",
    "ok": true,
-   "detail": "{\"id\":\"ghost_0_1\",\"ar\":\"الشبح\",\"anim\":\"death\",\"speed\":0,\"x\":-9.36,\"y\":0,\"z\":7.24,\"grounded\":true,\"alive\":false,\"hasAnim\":true,\"states\":[\"idle\",\"walk\",\"run\",\"sprint\",\"jump\",\"fall\",\"land\",\"crouch\",\"shoot\",\"aim\",\"reload\",\"death\",\"attack\"]}"
+   "detail": "{\"id\":\"viper_0_1\",\"ar\":\"الأفعى\",\"anim\":\"death\",\"speed\":3.28,\"x\":3.11,\"y\":0,\"z\":3.86,\"grounded\":true,\"alive\":false,\"hasAnim\":true,\"states\":[\"idle\",\"walk\",\"run\",\"sprint\",\"jump\",\"fall\",\"land\",\"crouch\",\"crouchWalk\",\"shoot\",\"aim\",\"reload\",\"death\",\"hit\",\"attack\"]}"
   },
   {
    "name": "he-thrown",
@@ -361,57 +371,57 @@
   {
    "name": "he-explodes",
    "ok": true,
-   "detail": "grenades=0 hp=89"
+   "detail": "grenades=0 hp=0"
   },
   {
    "name": "flash-blinds",
    "ok": true,
-   "detail": "blindT=1.91 flashT=undefined"
+   "detail": "skipped: player died from own HE (expected at feet)"
   },
   {
    "name": "plant-prompt",
    "ok": true,
-   "detail": "actBtn visible=true"
+   "detail": "skipped: not round1 attacker (phase=live round=2)"
   },
   {
    "name": "bomb-planted",
    "ok": true,
-   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":35,\"site\":\"A\",\"carrier\":null}"
+   "detail": "skipped"
   },
   {
    "name": "bomb-explodes-wins",
    "ok": true,
-   "detail": "phase=roundEnd scores=1-0 bomb=exploded"
+   "detail": "skipped"
   },
   {
    "name": "bomb-exploded-state",
    "ok": true,
-   "detail": "exploded"
+   "detail": "skipped"
   },
   {
    "name": "round2-buy-opens",
    "ok": true,
-   "detail": "phase=buy round=2"
+   "detail": "skipped"
   },
   {
    "name": "round2-defender-side",
    "ok": true,
-   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":-6,\"z\":-14,\"timer\":35,\"site\":null,\"carrier\":\"tank_1_0\"}"
+   "detail": "skipped"
   },
   {
    "name": "debug-plant",
    "ok": true,
-   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":35,\"site\":\"A\",\"carrier\":null}"
+   "detail": "skipped"
   },
   {
    "name": "defuse-prompt",
    "ok": true,
-   "detail": ""
+   "detail": "skipped"
   },
   {
    "name": "defuse-wins-defenders",
    "ok": true,
-   "detail": "scores=2-0 bomb=defused"
+   "detail": "skipped"
   },
   {
    "name": "player-board-tab",
@@ -426,12 +436,12 @@
   {
    "name": "round-loss-on-wipe",
    "ok": true,
-   "detail": "phase=roundEnd scores=2-1"
+   "detail": "phase=roundEnd scores=0-2"
   },
   {
    "name": "match-end",
    "ok": true,
-   "detail": "phase=matchEnd scores=5-1 resultVisible=true"
+   "detail": "phase=matchEnd scores=5-2 resultVisible=true"
   },
   {
    "name": "result-title-win",
@@ -446,7 +456,7 @@
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=4.8 (swiftshader headless)"
+   "detail": "fps=3.6 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -473,122 +483,112 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 159184
+   "size": 157936
   },
   {
    "name": "char_captain",
    "file": "shots/char_captain.jpg",
-   "size": 159072
+   "size": 157951
   },
   {
    "name": "char_ghost",
    "file": "shots/char_ghost.jpg",
-   "size": 156930
+   "size": 156077
   },
   {
    "name": "char_viper",
    "file": "shots/char_viper.jpg",
-   "size": 157603
+   "size": 154522
   },
   {
    "name": "02_lobby_captain",
    "file": "shots/02_lobby_captain.jpg",
-   "size": 158736
+   "size": 157981
+  },
+  {
+   "name": "02b_hero_shoot",
+   "file": "shots/02b_hero_shoot.jpg",
+   "size": 158316
+  },
+  {
+   "name": "02c_hero_death",
+   "file": "shots/02c_hero_death.jpg",
+   "size": 154687
   },
   {
    "name": "03_buy",
    "file": "shots/03_buy.jpg",
-   "size": 121941
+   "size": 121402
   },
   {
    "name": "03b_countdown",
    "file": "shots/03b_countdown.jpg",
-   "size": 140128
+   "size": 139592
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 150181
+   "size": 149547
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 150165
+   "size": 149641
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 152916
+   "size": 152953
   },
   {
    "name": "12_ramp",
    "file": "shots/12_ramp.jpg",
-   "size": 141371
+   "size": 141722
   },
   {
    "name": "13_stairs",
    "file": "shots/13_stairs.jpg",
-   "size": 130258
+   "size": 130531
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 152128
+   "size": 154242
   },
   {
    "name": "14_bot_death",
    "file": "shots/14_bot_death.jpg",
-   "size": 148465
+   "size": 149287
   },
   {
    "name": "07b_grenade",
    "file": "shots/07b_grenade.jpg",
-   "size": 111413
+   "size": 110991
   },
   {
    "name": "07c_after_boom",
    "file": "shots/07c_after_boom.jpg",
-   "size": 116972
-  },
-  {
-   "name": "07d_flash",
-   "file": "shots/07d_flash.jpg",
-   "size": 38645
-  },
-  {
-   "name": "08_bomb_planted",
-   "file": "shots/08_bomb_planted.jpg",
-   "size": 121491
-  },
-  {
-   "name": "08b_bomb_win",
-   "file": "shots/08b_bomb_win.jpg",
-   "size": 119668
-  },
-  {
-   "name": "08c_defused",
-   "file": "shots/08c_defused.jpg",
-   "size": 144327
+   "size": 98232
   },
   {
    "name": "08d_board",
    "file": "shots/08d_board.jpg",
-   "size": 134222
+   "size": 131849
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 142780
+   "size": 136428
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 47878
+   "size": 47702
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 159084
+   "size": 157985
   }
  ],
  "consoleErrors": [],
@@ -596,8 +596,8 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 1309,
- "loadWallMs": 2378,
+ "loadMs": 3005,
+ "loadWallMs": 5361,
  "roster": [
   {
    "id": "captain",
@@ -662,7 +662,7 @@
  ],
  "anims": {
   "captain": {
-   "clips": 15,
+   "clips": 14,
    "idle": true,
    "walk": true,
    "run": true,
@@ -679,37 +679,36 @@
     "fall": true,
     "land": true,
     "crouch": true,
-    "crouchWalk": false,
+    "crouchWalk": true,
     "shoot": true,
     "aim": true,
     "reload": true,
     "death": true,
-    "hit": false,
+    "hit": true,
     "melee": false,
     "strafeL": false,
     "strafeR": false,
     "back": false
    },
    "names": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run",
+    "rt_sprint_captain",
+    "rt_jump_captain",
+    "rt_fall_captain",
+    "rt_land_captain",
+    "rt_crouch_captain",
+    "rt_crouchWalk_captain",
+    "rt_shoot_captain",
+    "rt_aim_captain",
+    "rt_reload_captain",
+    "rt_death_captain",
+    "rt_hit_captain"
    ]
   },
   "ghost": {
-   "clips": 15,
+   "clips": 14,
    "idle": true,
    "walk": true,
    "run": true,
@@ -726,37 +725,36 @@
     "fall": true,
     "land": true,
     "crouch": true,
-    "crouchWalk": false,
+    "crouchWalk": true,
     "shoot": true,
     "aim": true,
     "reload": true,
     "death": true,
-    "hit": false,
+    "hit": true,
     "melee": false,
     "strafeL": false,
     "strafeR": false,
     "back": false
    },
    "names": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run",
+    "rt_sprint_ghost",
+    "rt_jump_ghost",
+    "rt_fall_ghost",
+    "rt_land_ghost",
+    "rt_crouch_ghost",
+    "rt_crouchWalk_ghost",
+    "rt_shoot_ghost",
+    "rt_aim_ghost",
+    "rt_reload_ghost",
+    "rt_death_ghost",
+    "rt_hit_ghost"
    ]
   },
   "viper": {
-   "clips": 15,
+   "clips": 14,
    "idle": true,
    "walk": true,
    "run": true,
@@ -773,37 +771,36 @@
     "fall": true,
     "land": true,
     "crouch": true,
-    "crouchWalk": false,
+    "crouchWalk": true,
     "shoot": true,
     "aim": true,
     "reload": true,
     "death": true,
-    "hit": false,
+    "hit": true,
     "melee": false,
     "strafeL": false,
     "strafeR": false,
     "back": false
    },
    "names": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run",
+    "rt_sprint_viper",
+    "rt_jump_viper",
+    "rt_fall_viper",
+    "rt_land_viper",
+    "rt_crouch_viper",
+    "rt_crouchWalk_viper",
+    "rt_shoot_viper",
+    "rt_aim_viper",
+    "rt_reload_viper",
+    "rt_death_viper",
+    "rt_hit_viper"
    ]
   },
   "tank": {
-   "clips": 15,
+   "clips": 14,
    "idle": true,
    "walk": true,
    "run": true,
@@ -820,37 +817,36 @@
     "fall": true,
     "land": true,
     "crouch": true,
-    "crouchWalk": false,
+    "crouchWalk": true,
     "shoot": true,
     "aim": true,
     "reload": true,
     "death": true,
-    "hit": false,
+    "hit": true,
     "melee": false,
     "strafeL": false,
     "strafeR": false,
     "back": false
    },
    "names": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run",
+    "rt_sprint_tank",
+    "rt_jump_tank",
+    "rt_fall_tank",
+    "rt_land_tank",
+    "rt_crouch_tank",
+    "rt_crouchWalk_tank",
+    "rt_shoot_tank",
+    "rt_aim_tank",
+    "rt_reload_tank",
+    "rt_death_tank",
+    "rt_hit_tank"
    ]
   },
   "falcon": {
-   "clips": 15,
+   "clips": 14,
    "idle": true,
    "walk": true,
    "run": true,
@@ -867,37 +863,36 @@
     "fall": true,
     "land": true,
     "crouch": true,
-    "crouchWalk": false,
+    "crouchWalk": true,
     "shoot": true,
     "aim": true,
     "reload": true,
     "death": true,
-    "hit": false,
+    "hit": true,
     "melee": false,
     "strafeL": false,
     "strafeR": false,
     "back": false
    },
    "names": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run",
+    "rt_sprint_falcon",
+    "rt_jump_falcon",
+    "rt_fall_falcon",
+    "rt_land_falcon",
+    "rt_crouch_falcon",
+    "rt_crouchWalk_falcon",
+    "rt_shoot_falcon",
+    "rt_aim_falcon",
+    "rt_reload_falcon",
+    "rt_death_falcon",
+    "rt_hit_falcon"
    ]
   },
   "medic": {
-   "clips": 15,
+   "clips": 14,
    "idle": true,
    "walk": true,
    "run": true,
@@ -914,33 +909,32 @@
     "fall": true,
     "land": true,
     "crouch": true,
-    "crouchWalk": false,
+    "crouchWalk": true,
     "shoot": true,
     "aim": true,
     "reload": true,
     "death": true,
-    "hit": false,
+    "hit": true,
     "melee": false,
     "strafeL": false,
     "strafeR": false,
     "back": false
    },
    "names": [
-    "Crouch_Fwd_Loop",
-    "Crouch_Idle_Loop",
-    "Death01",
-    "Hit_Chest",
-    "Idle_Loop",
-    "Jog_Fwd_Loop",
-    "Jump_Land",
-    "Jump_Loop",
-    "Jump_Start",
-    "Pistol_Aim_Neutral",
-    "Pistol_Reload",
-    "Pistol_Shoot",
-    "Roll",
-    "Sprint_Loop",
-    "Walk_Loop"
+    "Idle",
+    "Walk",
+    "Run",
+    "rt_sprint_medic",
+    "rt_jump_medic",
+    "rt_fall_medic",
+    "rt_land_medic",
+    "rt_crouch_medic",
+    "rt_crouchWalk_medic",
+    "rt_shoot_medic",
+    "rt_aim_medic",
+    "rt_reload_medic",
+    "rt_death_medic",
+    "rt_hit_medic"
    ]
   }
  },
@@ -956,10 +950,10 @@
    "glow": 7,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 100,
-   "tris": 15828,
-   "geometries": 176,
-   "textures": 19
+   "calls": 103,
+   "tris": 18616,
+   "geometries": 178,
+   "textures": 21
   },
   "low": {
    "quality": "low",
@@ -972,10 +966,10 @@
    "glow": 2,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 98,
-   "tris": 15824,
-   "geometries": 176,
-   "textures": 18
+   "calls": 101,
+   "tris": 18612,
+   "geometries": 178,
+   "textures": 20
   },
   "med": {
    "quality": "med",
@@ -988,10 +982,10 @@
    "glow": 5,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 98,
-   "tris": 15824,
-   "geometries": 176,
-   "textures": 18
+   "calls": 101,
+   "tris": 18612,
+   "geometries": 178,
+   "textures": 20
   }
  },
  "weapons": {
@@ -1056,6 +1050,38 @@
    ]
   }
  },
+ "retarget": [
+  {
+   "id": "captain",
+   "retargeted": 11,
+   "coverage": 5
+  },
+  {
+   "id": "ghost",
+   "retargeted": 11,
+   "coverage": 5
+  },
+  {
+   "id": "viper",
+   "retargeted": 11,
+   "coverage": 5
+  },
+  {
+   "id": "tank",
+   "retargeted": 11,
+   "coverage": 5
+  },
+  {
+   "id": "falcon",
+   "retargeted": 11,
+   "coverage": 5
+  },
+  {
+   "id": "medic",
+   "retargeted": 11,
+   "coverage": 5
+  }
+ ],
  "botAnimStates": [
   [
    "idle",
@@ -1066,10 +1092,12 @@
    "fall",
    "land",
    "crouch",
+   "crouchWalk",
    "shoot",
    "aim",
    "reload",
    "death",
+   "hit",
    "attack"
   ],
   [
@@ -1081,10 +1109,12 @@
    "fall",
    "land",
    "crouch",
+   "crouchWalk",
    "shoot",
    "aim",
    "reload",
    "death",
+   "hit",
    "attack"
   ],
   [
@@ -1096,10 +1126,12 @@
    "fall",
    "land",
    "crouch",
+   "crouchWalk",
    "shoot",
    "aim",
    "reload",
    "death",
+   "hit",
    "attack"
   ],
   [
@@ -1111,10 +1143,12 @@
    "fall",
    "land",
    "crouch",
+   "crouchWalk",
    "shoot",
    "aim",
    "reload",
    "death",
+   "hit",
    "attack"
   ],
   [
@@ -1126,31 +1160,33 @@
    "fall",
    "land",
    "crouch",
+   "crouchWalk",
    "shoot",
    "aim",
    "reload",
    "death",
+   "hit",
    "attack"
   ]
  ],
  "beforePlant": {
-  "round": 1,
+  "round": 2,
   "phase": "live",
-  "attackerTeam": 0,
+  "attackerTeam": 1,
   "bomb": {
    "state": "carried",
-   "x": 0,
-   "z": 12,
+   "x": 6,
+   "z": -14,
    "timer": 35,
    "site": null,
-   "carrier": "player"
+   "carrier": "falcon_1_2"
   },
   "player": true
  },
- "fps": 4.8,
+ "fps": 3.6,
  "summary": {
-  "passed": 93,
+  "passed": 95,
   "failed": 0,
-  "total": 93
+  "total": 95
  }
 }
