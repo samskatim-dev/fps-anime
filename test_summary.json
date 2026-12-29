@@ -1,13 +1,15 @@
 {
- "when": "2026-12-29T10:04:42.042Z",
- "passed": 75,
- "failed": 2,
- "total": 77,
- "loadMs": 4190,
- "fps": 3.2,
+ "when": "2026-12-29T11:38:55.640Z",
+ "passed": 89,
+ "failed": 4,
+ "total": 93,
+ "loadMs": 2222,
+ "fps": 2.8,
  "failedChecks": [
-  "player-death-spectate: alive=true respawnMsg=false",
-  "round-loss-on-wipe: phase=countdown scores=2-0"
+  "bots-move: movedBots=0 of 5",
+  "v05-bot-anim-move: walk,run",
+  "v05-bot-anim-shoot: walk,run",
+  "player-death-spectate: alive=true respawnMsg=false"
  ],
  "fatal": null
 }

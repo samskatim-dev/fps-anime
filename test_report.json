@@ -1,17 +1,17 @@
 {
- "when": "2026-12-29T10:04:42.042Z",
+ "when": "2026-12-29T11:38:55.640Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=4190 wallMs=6632"
+   "detail": "loadMs=2222 wallMs=3585"
   },
   {
-   "name": "roster-12",
+   "name": "roster-6",
    "ok": true,
-   "detail": "count=12"
+   "detail": "count=6"
   },
   {
    "name": "roster-all-loaded",
@@ -26,17 +26,17 @@
   {
    "name": "roster-varied-weapons",
    "ok": true,
-   "detail": "smg,sniper,shotgun,rifle,pistol"
+   "detail": "rifle,sniper,smg,shotgun,pistol"
   },
   {
    "name": "roster-varied-speed",
    "ok": true,
-   "detail": "1.12,1,1.08,1.06,1.04,1.14,1.05,1.1,1.16,1.02"
+   "detail": "1,1.06,1.12,0.94,1.04"
   },
   {
    "name": "lobby-cards-dom",
    "ok": true,
-   "detail": "cards=12 dataURLimgs=12"
+   "detail": "cards=6 dataURLimgs=6"
   },
   {
    "name": "lobby-slots-6",
@@ -46,12 +46,17 @@
   {
    "name": "anims-clips",
    "ok": true,
-   "detail": "modelsWithClips=8 idle=8 attack=7 run/walk=7"
+   "detail": "modelsWithClips=6 idle=6 attack=6 run/walk=6"
   },
   {
    "name": "anims-mapped",
    "ok": true,
-   "detail": "idle=8 attack=7 run=7"
+   "detail": "idle=6 attack=6 run=6"
+  },
+  {
+   "name": "v05-anims-death-mapped",
+   "ok": true,
+   "detail": "death=6"
   },
   {
    "name": "lobby-options",
@@ -71,17 +76,17 @@
   {
    "name": "quality-high-shadows",
    "ok": true,
-   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":107,\"tris\":35383,\"geometries\":175,\"textures\":17}"
+   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":101,\"tris\":15840,\"geometries\":171,\"textures\":19}"
   },
   {
    "name": "quality-low-perf",
    "ok": true,
-   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":105,\"tris\":35379,\"geometries\":175,\"textures\":16}"
+   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":99,\"tris\":15836,\"geometries\":171,\"textures\":18}"
   },
   {
    "name": "quality-draw-calls",
    "ok": true,
-   "detail": "calls=105 tris=35379"
+   "detail": "calls=99 tris=15836"
   },
   {
    "name": "v03-weapon-glb-all",
@@ -114,19 +119,19 @@
    "detail": "all present"
   },
   {
-   "name": "select-hero-naruto",
+   "name": "select-hero-captain",
    "ok": true,
-   "detail": "[[\"naruto\",\"rimuru\",\"anya\"],[\"sanji\",\"sukuna\",\"zoro\"]]"
+   "detail": "[[\"captain\",\"medic\",\"tank\"],[\"ghost\",\"falcon\",\"viper\"]]"
   },
   {
    "name": "hero-info",
    "ok": true,
-   "detail": "ناروتو"
+   "detail": "الكابتن"
   },
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "naruto,rimuru,anya,sanji,sukuna,zoro"
+   "detail": "captain,medic,tank,ghost,falcon,viper"
   },
   {
    "name": "match-start",
@@ -151,7 +156,7 @@
   {
    "name": "fixed-hero-weapon",
    "ok": true,
-   "detail": "primary=smg money=6800"
+   "detail": "primary=rifle money=6800"
   },
   {
    "name": "shop-locked-weapons",
@@ -171,7 +176,7 @@
   {
    "name": "buy-tap-shop-ui",
    "ok": true,
-   "detail": "primary=smg"
+   "detail": "primary=rifle"
   },
   {
    "name": "ready-starts-round",
@@ -216,22 +221,22 @@
   {
    "name": "fire-touch-button",
    "ok": true,
-   "detail": "shots 0->1 mag 32->31"
+   "detail": "shots 0->1 mag 30->29"
   },
   {
    "name": "reload-starts",
    "ok": true,
-   "detail": "reloading=1.8"
+   "detail": "reloading=2.2"
   },
   {
    "name": "reload-completes",
    "ok": true,
-   "detail": "mag=32/32 reloading=0"
+   "detail": "mag=30/30 reloading=0"
   },
   {
    "name": "weapon-swap",
    "ok": true,
-   "detail": "smg -> pistol"
+   "detail": "rifle -> pistol"
   },
   {
    "name": "weapon-swap-knife",
@@ -241,22 +246,82 @@
   {
    "name": "ads-zoom",
    "ok": true,
-   "detail": "ads=0.7 fov=67.9"
+   "detail": "ads=0.7 fov=64.2"
   },
   {
    "name": "jump",
    "ok": true,
-   "detail": "y=0.32 grounded=false"
+   "detail": "y=0.26 grounded=false"
+  },
+  {
+   "name": "v05-walk",
+   "ok": true,
+   "detail": "speed=2.1"
+  },
+  {
+   "name": "v05-stop",
+   "ok": true,
+   "detail": "speed=0"
+  },
+  {
+   "name": "v05-run",
+   "ok": true,
+   "detail": "speed=4.2"
+  },
+  {
+   "name": "v05-sprint",
+   "ok": true,
+   "detail": "speed=6.2 run=4.2"
+  },
+  {
+   "name": "v05-crouch",
+   "ok": true,
+   "detail": "crouching=true speed=1.9"
+  },
+  {
+   "name": "v05-jump-air",
+   "ok": true,
+   "detail": "y=0.26 grounded=false vy=5.18"
+  },
+  {
+   "name": "v05-jump-land",
+   "ok": true,
+   "detail": "y=0"
+  },
+  {
+   "name": "v05-wall",
+   "ok": true,
+   "detail": "x=-23.24 hitWall=true"
+  },
+  {
+   "name": "v05-ramp",
+   "ok": true,
+   "detail": "y=1.36 z=-12.83"
+  },
+  {
+   "name": "v05-stairs",
+   "ok": true,
+   "detail": "y=1.36 z=-12.39"
+  },
+  {
+   "name": "v05-fire-while-moving",
+   "ok": true,
+   "detail": "shots 1->2 speed=4.5"
+  },
+  {
+   "name": "v05-test-area",
+   "ok": true,
+   "detail": "{\"ramps\":2,\"testArea\":{\"x0\":17.4,\"x1\":20.8,\"z0\":-16.6,\"z1\":-10.7,\"rampTop\":1.6,\"stairTop\":1.55}}"
   },
   {
    "name": "joystick-move",
    "ok": true,
-   "detail": "moved=0.77m"
+   "detail": "moved=0.87m"
   },
   {
    "name": "v03-move-physics",
    "ok": true,
-   "detail": "mid=5.03 stop=0.04 tilt=0"
+   "detail": "mid=4.50 stop=0.00 tilt=0"
   },
   {
    "name": "touch-look",
@@ -265,13 +330,28 @@
   },
   {
    "name": "bots-move",
-   "ok": true,
-   "detail": "movedBots=4 of 5"
+   "ok": false,
+   "detail": "movedBots=0 of 5"
   },
   {
    "name": "v03-bots-fixed-weapon",
    "ok": true,
-   "detail": "ريموُرو:smg/smg | أنيا:pistol/pistol | سانجي:shotgun/shotgun | سوكونا:rifle/rifle | زورو:rifle/rifle"
+   "detail": "المسعف:pistol/pistol | الدبّ:shotgun/shotgun | الشبح:sniper/sniper | الصقر:rifle/rifle | الأفعى:smg/smg"
+  },
+  {
+   "name": "v05-bot-anim-move",
+   "ok": false,
+   "detail": "walk,run"
+  },
+  {
+   "name": "v05-bot-anim-shoot",
+   "ok": false,
+   "detail": "walk,run"
+  },
+  {
+   "name": "v05-bot-death-anim",
+   "ok": true,
+   "detail": "{\"id\":\"medic_0_1\",\"ar\":\"المسعف\",\"anim\":\"death\",\"speed\":1.33,\"x\":2.48,\"y\":0,\"z\":3.86,\"grounded\":true,\"alive\":false,\"hasAnim\":true,\"states\":[\"idle\",\"walk\",\"run\",\"sprint\",\"jump\",\"fall\",\"land\",\"crouch\",\"shoot\",\"aim\",\"reload\",\"death\",\"attack\"]}"
   },
   {
    "name": "he-thrown",
@@ -281,12 +361,12 @@
   {
    "name": "he-explodes",
    "ok": true,
-   "detail": "grenades=0 hp=40"
+   "detail": "grenades=0 hp=84"
   },
   {
    "name": "flash-blinds",
    "ok": true,
-   "detail": "blindT=1.66 flashT=0.75"
+   "detail": "blindT=1.93 flashT=0.88"
   },
   {
    "name": "plant-prompt",
@@ -316,7 +396,7 @@
   {
    "name": "round2-defender-side",
    "ok": true,
-   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":0,\"z\":-15.2,\"timer\":35,\"site\":null,\"carrier\":\"sukuna_1_1\"}"
+   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":-6,\"z\":-14,\"timer\":35,\"site\":null,\"carrier\":\"ghost_1_0\"}"
   },
   {
    "name": "debug-plant",
@@ -345,13 +425,13 @@
   },
   {
    "name": "round-loss-on-wipe",
-   "ok": false,
-   "detail": "phase=countdown scores=2-0"
+   "ok": true,
+   "detail": "phase=roundEnd scores=2-1"
   },
   {
    "name": "match-end",
    "ok": true,
-   "detail": "phase=matchEnd scores=5-0 resultVisible=true"
+   "detail": "phase=matchEnd scores=5-1 resultVisible=true"
   },
   {
    "name": "result-title-win",
@@ -366,7 +446,7 @@
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=3.2 (swiftshader headless)"
+   "detail": "fps=2.8 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -393,107 +473,122 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 180409
+   "size": 159875
   },
   {
-   "name": "char_naruto",
-   "file": "shots/char_naruto.jpg",
-   "size": 182130
+   "name": "char_captain",
+   "file": "shots/char_captain.jpg",
+   "size": 160208
   },
   {
-   "name": "char_itachi",
-   "file": "shots/char_itachi.jpg",
-   "size": 180211
+   "name": "char_ghost",
+   "file": "shots/char_ghost.jpg",
+   "size": 157439
   },
   {
-   "name": "char_anya",
-   "file": "shots/char_anya.jpg",
-   "size": 182713
+   "name": "char_viper",
+   "file": "shots/char_viper.jpg",
+   "size": 158293
   },
   {
-   "name": "02_lobby_naruto",
-   "file": "shots/02_lobby_naruto.jpg",
-   "size": 181993
+   "name": "02_lobby_captain",
+   "file": "shots/02_lobby_captain.jpg",
+   "size": 160239
   },
   {
    "name": "03_buy",
    "file": "shots/03_buy.jpg",
-   "size": 119356
+   "size": 121494
   },
   {
    "name": "03b_countdown",
    "file": "shots/03b_countdown.jpg",
-   "size": 133511
+   "size": 139738
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 144398
+   "size": 149722
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 144318
+   "size": 149621
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 139778
+   "size": 150540
+  },
+  {
+   "name": "12_ramp",
+   "file": "shots/12_ramp.jpg",
+   "size": 141154
+  },
+  {
+   "name": "13_stairs",
+   "file": "shots/13_stairs.jpg",
+   "size": 129810
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 143359
+   "size": 149409
+  },
+  {
+   "name": "14_bot_death",
+   "file": "shots/14_bot_death.jpg",
+   "size": 146855
   },
   {
    "name": "07b_grenade",
    "file": "shots/07b_grenade.jpg",
-   "size": 108458
+   "size": 110734
   },
   {
    "name": "07c_after_boom",
    "file": "shots/07c_after_boom.jpg",
-   "size": 114010
+   "size": 113309
   },
   {
    "name": "07d_flash",
    "file": "shots/07d_flash.jpg",
-   "size": 56118
+   "size": 36028
   },
   {
    "name": "08_bomb_planted",
    "file": "shots/08_bomb_planted.jpg",
-   "size": 118072
+   "size": 119886
   },
   {
    "name": "08b_bomb_win",
    "file": "shots/08b_bomb_win.jpg",
-   "size": 142412
+   "size": 117307
   },
   {
    "name": "08c_defused",
    "file": "shots/08c_defused.jpg",
-   "size": 138817
+   "size": 144636
   },
   {
    "name": "08d_board",
    "file": "shots/08d_board.jpg",
-   "size": 121284
+   "size": 123343
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 120941
+   "size": 148949
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 46845
+   "size": 47904
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 182134
+   "size": 160009
   }
  ],
  "consoleErrors": [],
@@ -501,12 +596,32 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 4190,
- "loadWallMs": 6632,
+ "loadMs": 2222,
+ "loadWallMs": 3585,
  "roster": [
   {
-   "id": "naruto",
-   "ar": "ناروتو",
+   "id": "captain",
+   "ar": "الكابتن",
+   "ok": true,
+   "err": null,
+   "weapon": "rifle",
+   "speed": 1,
+   "hp": 100,
+   "thumb": true
+  },
+  {
+   "id": "ghost",
+   "ar": "الشبح",
+   "ok": true,
+   "err": null,
+   "weapon": "sniper",
+   "speed": 1.06,
+   "hp": 95,
+   "thumb": true
+  },
+  {
+   "id": "viper",
+   "ar": "الأفعى",
    "ok": true,
    "err": null,
    "weapon": "smg",
@@ -515,38 +630,18 @@
    "thumb": true
   },
   {
-   "id": "itachi",
-   "ar": "إيتاتشي",
-   "ok": true,
-   "err": null,
-   "weapon": "sniper",
-   "speed": 1,
-   "hp": 100,
-   "thumb": true
-  },
-  {
-   "id": "luffy",
-   "ar": "لوفي",
+   "id": "tank",
+   "ar": "الدبّ",
    "ok": true,
    "err": null,
    "weapon": "shotgun",
-   "speed": 1.08,
-   "hp": 120,
+   "speed": 0.94,
+   "hp": 130,
    "thumb": true
   },
   {
-   "id": "zoro",
-   "ar": "زورو",
-   "ok": true,
-   "err": null,
-   "weapon": "rifle",
-   "speed": 1.06,
-   "hp": 100,
-   "thumb": true
-  },
-  {
-   "id": "gojo",
-   "ar": "غوجو",
+   "id": "falcon",
+   "ar": "الصقر",
    "ok": true,
    "err": null,
    "weapon": "rifle",
@@ -555,252 +650,297 @@
    "thumb": true
   },
   {
-   "id": "sukuna",
-   "ar": "سوكونا",
-   "ok": true,
-   "err": null,
-   "weapon": "rifle",
-   "speed": 1.04,
-   "hp": 100,
-   "thumb": true
-  },
-  {
-   "id": "goku",
-   "ar": "غوكو",
-   "ok": true,
-   "err": null,
-   "weapon": "rifle",
-   "speed": 1.14,
-   "hp": 100,
-   "thumb": true
-  },
-  {
-   "id": "vegeta",
-   "ar": "فيجيتا",
-   "ok": true,
-   "err": null,
-   "weapon": "sniper",
-   "speed": 1.05,
-   "hp": 100,
-   "thumb": true
-  },
-  {
-   "id": "tanjiro",
-   "ar": "تانجيرو",
-   "ok": true,
-   "err": null,
-   "weapon": "smg",
-   "speed": 1.1,
-   "hp": 100,
-   "thumb": true
-  },
-  {
-   "id": "sanji",
-   "ar": "سانجي",
-   "ok": true,
-   "err": null,
-   "weapon": "shotgun",
-   "speed": 1.16,
-   "hp": 100,
-   "thumb": true
-  },
-  {
-   "id": "anya",
-   "ar": "أنيا",
+   "id": "medic",
+   "ar": "المسعف",
    "ok": true,
    "err": null,
    "weapon": "pistol",
-   "speed": 1.02,
-   "hp": 90,
-   "thumb": true
-  },
-  {
-   "id": "rimuru",
-   "ar": "ريموُرو",
-   "ok": true,
-   "err": null,
-   "weapon": "smg",
-   "speed": 1.02,
+   "speed": 1.04,
    "hp": 110,
    "thumb": true
   }
  ],
  "anims": {
-  "naruto": {
-   "clips": 10,
+  "captain": {
+   "clips": 15,
    "idle": true,
    "walk": true,
    "run": true,
    "attack": true,
    "fall": true,
+   "death": true,
+   "shoot": true,
+   "states": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "sprint": true,
+    "jump": true,
+    "fall": true,
+    "land": true,
+    "crouch": true,
+    "crouchWalk": false,
+    "shoot": true,
+    "aim": true,
+    "reload": true,
+    "death": true,
+    "hit": false,
+    "melee": false,
+    "strafeL": false,
+    "strafeR": false,
+    "back": false
+   },
    "names": [
-    "attack",
-    "fall",
-    "hit",
-    "idle",
-    "jump",
-    "lose",
-    "run",
-    "swing",
-    "victory",
-    "wave"
+    "Crouch_Fwd_Loop",
+    "Crouch_Idle_Loop",
+    "Death01",
+    "Hit_Chest",
+    "Idle_Loop",
+    "Jog_Fwd_Loop",
+    "Jump_Land",
+    "Jump_Loop",
+    "Jump_Start",
+    "Pistol_Aim_Neutral",
+    "Pistol_Reload",
+    "Pistol_Shoot",
+    "Roll",
+    "Sprint_Loop",
+    "Walk_Loop"
    ]
   },
-  "itachi": {
-   "clips": 1,
-   "idle": true,
-   "walk": false,
-   "run": false,
-   "attack": false,
-   "fall": false,
-   "names": [
-    "Idle"
-   ]
-  },
-  "luffy": {
-   "clips": 0,
-   "idle": false,
-   "walk": false,
-   "run": false,
-   "attack": false,
-   "fall": false,
-   "names": []
-  },
-  "zoro": {
-   "clips": 10,
-   "idle": true,
-   "walk": true,
-   "run": true,
-   "attack": true,
-   "fall": true,
-   "names": [
-    "attack",
-    "fall",
-    "hit",
-    "idle",
-    "jump",
-    "lose",
-    "run",
-    "swing",
-    "victory",
-    "wave"
-   ]
-  },
-  "gojo": {
-   "clips": 0,
-   "idle": false,
-   "walk": false,
-   "run": false,
-   "attack": false,
-   "fall": false,
-   "names": []
-  },
-  "sukuna": {
-   "clips": 6,
-   "idle": true,
-   "walk": true,
-   "run": true,
-   "attack": true,
-   "fall": false,
-   "names": [
-    "ATTACK",
-    "FAST",
-    "idle",
-    "RT",
-    "WALK",
-    "Animation"
-   ]
-  },
-  "goku": {
-   "clips": 0,
-   "idle": false,
-   "walk": false,
-   "run": false,
-   "attack": false,
-   "fall": false,
-   "names": []
-  },
-  "vegeta": {
-   "clips": 0,
-   "idle": false,
-   "walk": false,
-   "run": false,
-   "attack": false,
-   "fall": false,
-   "names": []
-  },
-  "tanjiro": {
-   "clips": 4,
-   "idle": true,
-   "walk": true,
-   "run": true,
-   "attack": true,
-   "fall": false,
-   "names": [
-    "idle",
-    "walk",
-    "run",
-    "attack"
-   ]
-  },
-  "sanji": {
-   "clips": 10,
+  "ghost": {
+   "clips": 15,
    "idle": true,
    "walk": true,
    "run": true,
    "attack": true,
    "fall": true,
+   "death": true,
+   "shoot": true,
+   "states": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "sprint": true,
+    "jump": true,
+    "fall": true,
+    "land": true,
+    "crouch": true,
+    "crouchWalk": false,
+    "shoot": true,
+    "aim": true,
+    "reload": true,
+    "death": true,
+    "hit": false,
+    "melee": false,
+    "strafeL": false,
+    "strafeR": false,
+    "back": false
+   },
    "names": [
-    "attack",
-    "fall",
-    "hit",
-    "idle",
-    "jump",
-    "lose",
-    "run",
-    "swing",
-    "victory",
-    "wave"
+    "Crouch_Fwd_Loop",
+    "Crouch_Idle_Loop",
+    "Death01",
+    "Hit_Chest",
+    "Idle_Loop",
+    "Jog_Fwd_Loop",
+    "Jump_Land",
+    "Jump_Loop",
+    "Jump_Start",
+    "Pistol_Aim_Neutral",
+    "Pistol_Reload",
+    "Pistol_Shoot",
+    "Roll",
+    "Sprint_Loop",
+    "Walk_Loop"
    ]
   },
-  "anya": {
-   "clips": 10,
+  "viper": {
+   "clips": 15,
    "idle": true,
    "walk": true,
    "run": true,
    "attack": true,
    "fall": true,
+   "death": true,
+   "shoot": true,
+   "states": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "sprint": true,
+    "jump": true,
+    "fall": true,
+    "land": true,
+    "crouch": true,
+    "crouchWalk": false,
+    "shoot": true,
+    "aim": true,
+    "reload": true,
+    "death": true,
+    "hit": false,
+    "melee": false,
+    "strafeL": false,
+    "strafeR": false,
+    "back": false
+   },
    "names": [
-    "attack",
-    "fall",
-    "hit",
-    "idle",
-    "jump",
-    "lose",
-    "run",
-    "swing",
-    "victory",
-    "wave"
+    "Crouch_Fwd_Loop",
+    "Crouch_Idle_Loop",
+    "Death01",
+    "Hit_Chest",
+    "Idle_Loop",
+    "Jog_Fwd_Loop",
+    "Jump_Land",
+    "Jump_Loop",
+    "Jump_Start",
+    "Pistol_Aim_Neutral",
+    "Pistol_Reload",
+    "Pistol_Shoot",
+    "Roll",
+    "Sprint_Loop",
+    "Walk_Loop"
    ]
   },
-  "rimuru": {
-   "clips": 10,
+  "tank": {
+   "clips": 15,
    "idle": true,
    "walk": true,
    "run": true,
    "attack": true,
    "fall": true,
+   "death": true,
+   "shoot": true,
+   "states": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "sprint": true,
+    "jump": true,
+    "fall": true,
+    "land": true,
+    "crouch": true,
+    "crouchWalk": false,
+    "shoot": true,
+    "aim": true,
+    "reload": true,
+    "death": true,
+    "hit": false,
+    "melee": false,
+    "strafeL": false,
+    "strafeR": false,
+    "back": false
+   },
    "names": [
-    "attack",
-    "fall",
-    "hit",
-    "idle",
-    "jump",
-    "lose",
-    "run",
-    "swing",
-    "victory",
-    "wave"
+    "Crouch_Fwd_Loop",
+    "Crouch_Idle_Loop",
+    "Death01",
+    "Hit_Chest",
+    "Idle_Loop",
+    "Jog_Fwd_Loop",
+    "Jump_Land",
+    "Jump_Loop",
+    "Jump_Start",
+    "Pistol_Aim_Neutral",
+    "Pistol_Reload",
+    "Pistol_Shoot",
+    "Roll",
+    "Sprint_Loop",
+    "Walk_Loop"
+   ]
+  },
+  "falcon": {
+   "clips": 15,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": true,
+   "death": true,
+   "shoot": true,
+   "states": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "sprint": true,
+    "jump": true,
+    "fall": true,
+    "land": true,
+    "crouch": true,
+    "crouchWalk": false,
+    "shoot": true,
+    "aim": true,
+    "reload": true,
+    "death": true,
+    "hit": false,
+    "melee": false,
+    "strafeL": false,
+    "strafeR": false,
+    "back": false
+   },
+   "names": [
+    "Crouch_Fwd_Loop",
+    "Crouch_Idle_Loop",
+    "Death01",
+    "Hit_Chest",
+    "Idle_Loop",
+    "Jog_Fwd_Loop",
+    "Jump_Land",
+    "Jump_Loop",
+    "Jump_Start",
+    "Pistol_Aim_Neutral",
+    "Pistol_Reload",
+    "Pistol_Shoot",
+    "Roll",
+    "Sprint_Loop",
+    "Walk_Loop"
+   ]
+  },
+  "medic": {
+   "clips": 15,
+   "idle": true,
+   "walk": true,
+   "run": true,
+   "attack": true,
+   "fall": true,
+   "death": true,
+   "shoot": true,
+   "states": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "sprint": true,
+    "jump": true,
+    "fall": true,
+    "land": true,
+    "crouch": true,
+    "crouchWalk": false,
+    "shoot": true,
+    "aim": true,
+    "reload": true,
+    "death": true,
+    "hit": false,
+    "melee": false,
+    "strafeL": false,
+    "strafeR": false,
+    "back": false
+   },
+   "names": [
+    "Crouch_Fwd_Loop",
+    "Crouch_Idle_Loop",
+    "Death01",
+    "Hit_Chest",
+    "Idle_Loop",
+    "Jog_Fwd_Loop",
+    "Jump_Land",
+    "Jump_Loop",
+    "Jump_Start",
+    "Pistol_Aim_Neutral",
+    "Pistol_Reload",
+    "Pistol_Shoot",
+    "Roll",
+    "Sprint_Loop",
+    "Walk_Loop"
    ]
   }
  },
@@ -816,10 +956,10 @@
    "glow": 7,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 107,
-   "tris": 35383,
-   "geometries": 175,
-   "textures": 17
+   "calls": 101,
+   "tris": 15840,
+   "geometries": 171,
+   "textures": 19
   },
   "low": {
    "quality": "low",
@@ -832,10 +972,10 @@
    "glow": 2,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 105,
-   "tris": 35379,
-   "geometries": 175,
-   "textures": 16
+   "calls": 99,
+   "tris": 15836,
+   "geometries": 171,
+   "textures": 18
   },
   "med": {
    "quality": "med",
@@ -848,10 +988,10 @@
    "glow": 5,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 105,
-   "tris": 35379,
-   "geometries": 175,
-   "textures": 16
+   "calls": 99,
+   "tris": 15836,
+   "geometries": 171,
+   "textures": 18
   }
  },
  "weapons": {
@@ -916,24 +1056,101 @@
    ]
   }
  },
+ "botAnimStates": [
+  [
+   "idle",
+   "walk",
+   "run",
+   "sprint",
+   "jump",
+   "fall",
+   "land",
+   "crouch",
+   "shoot",
+   "aim",
+   "reload",
+   "death",
+   "attack"
+  ],
+  [
+   "idle",
+   "walk",
+   "run",
+   "sprint",
+   "jump",
+   "fall",
+   "land",
+   "crouch",
+   "shoot",
+   "aim",
+   "reload",
+   "death",
+   "attack"
+  ],
+  [
+   "idle",
+   "walk",
+   "run",
+   "sprint",
+   "jump",
+   "fall",
+   "land",
+   "crouch",
+   "shoot",
+   "aim",
+   "reload",
+   "death",
+   "attack"
+  ],
+  [
+   "idle",
+   "walk",
+   "run",
+   "sprint",
+   "jump",
+   "fall",
+   "land",
+   "crouch",
+   "shoot",
+   "aim",
+   "reload",
+   "death",
+   "attack"
+  ],
+  [
+   "idle",
+   "walk",
+   "run",
+   "sprint",
+   "jump",
+   "fall",
+   "land",
+   "crouch",
+   "shoot",
+   "aim",
+   "reload",
+   "death",
+   "attack"
+  ]
+ ],
  "beforePlant": {
   "round": 1,
   "phase": "live",
   "attackerTeam": 0,
   "bomb": {
    "state": "carried",
-   "x": -6,
-   "z": 13.22,
+   "x": 0,
+   "z": 12,
    "timer": 35,
    "site": null,
    "carrier": "player"
   },
   "player": true
  },
- "fps": 3.2,
+ "fps": 2.8,
  "summary": {
-  "passed": 75,
-  "failed": 2,
-  "total": 77
+  "passed": 89,
+  "failed": 4,
+  "total": 93
  }
 }
