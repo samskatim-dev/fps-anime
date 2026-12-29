@@ -31,26 +31,12 @@ jobs:
       - name: Apply source payload (batched source upload)
         run: |
           if [ -f tools/source_payload.1 ] || [ -f tools/source_payload.02 ]; then
-            cat > /tmp/extract_payload.py <<'PY'
-          import lzma, base64, io, tarfile
-          parts = []
-          for n in ["1","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20"]:
-              try:
-                  parts.append(open("tools/source_payload." + n, "rb").read())
-              except FileNotFoundError:
-                  pass
-          d = b"".join(parts)
-          st = d.lstrip()
-          if st[:5] == b"\xfd7zXZ":
-              raw = lzma.decompress(d)
-          else:
-              t = st.replace(b"B64BEGIN", b"").replace(b"B64END", b"")
-              t = b"".join(t.split())
-              raw = lzma.decompress(base64.b64decode(t))
-          tarfile.open(fileobj=io.BytesIO(raw)).extractall(".")
-          print("payload extracted", len(raw))
-          PY
-            python3 /tmp/extract_payload.py
+            rm -f /tmp/src.xz /tmp/src.tar
+            for n in 1 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20; do
+              if [ -f tools/source_payload.$n ]; then cat tools/source_payload.$n >> /tmp/src.xz; fi
+            done
+            xz -dc /tmp/src.xz > /tmp/src.tar
+            tar -xf /tmp/src.tar -C .
             rm -f tools/source_payload.*
             git add -A
             git config user.name "pally-build"
@@ -60,7 +46,7 @@ jobs:
           fi
       - name: Fetch GLB models + three.js libs + props + weapons
         run: node tools/fetch_assets.mjs
-      - name: Optimize raw models (operators: Quaternius base + UAL clips)
+      - name: Optimize raw models (operators - Quaternius base + UAL clips)
         run: |
           python3 -m pip install --quiet pillow numpy
           python3 tools/optimize_models.py
