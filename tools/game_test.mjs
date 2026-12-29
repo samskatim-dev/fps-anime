@@ -185,12 +185,12 @@ try {
   await clickSel(page, '#swapBtn');
   let sw1 = await waitFor(page, (s) => s.player.weapon !== w0, 6000);
   check('weapon-swap', sw1.player.weapon !== w0, w0 + ' -> ' + sw1.player.weapon);
-  await waitFor(page, (s) => s.player.weapon !== w0, 100); // استقرار
+  await sleep(2200); // انتظر انتهاء تبديل السلاح (swapT) قبل الضغطة الثانية
   await clickSel(page, '#swapBtn');
   let sw2 = await waitFor(page, (s) => s.player.weapon === 'knife', 6000);
   check('weapon-swap-knife', sw2.player.weapon === 'knife', sw2.player.weapon);
+  await sleep(2200);
   await page.evaluate(() => window.__game.api.swap(1));
-  await sleep(300);
   await waitFor(page, (s) => s.player.weapon !== 'knife', 6000);
 
   // ---- ADS ----
@@ -261,7 +261,9 @@ try {
   check('player-death-spectate', st.player.alive === false && respVis, 'alive=' + st.player.alive + ' respawnMsg=' + respVis);
   await sleep(300);
   await shot(page, '09_spectate', shots);
-  st = await waitFor(page, (s) => s.phase === 'roundEnd' && s.scores[1] >= 1, 8000);
+  // اقضِ على زملاء اللاعب كمان حتى تنتهي الجولة لصالح الخصم
+  await page.evaluate(() => window.__game.api.killTeam(0));
+  st = await waitFor(page, (s) => s.phase === 'roundEnd' && s.scores[1] >= 1, 15000);
   check('round-loss-on-wipe', st.phase === 'roundEnd' && st.scores[1] === 1, 'phase=' + st.phase + ' scores=' + st.scores.join('-'));
 
   // ---- كمّل المباراة حتى الفوز ٥-١ ----
