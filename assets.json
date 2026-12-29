@@ -122,5 +122,80 @@
       "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/weapons/q-guns50-bayonet.glb",
       "source": "Quaternius Ultimate Guns — Bayonet (CC0)"
     }
+  ],
+  "props_note": "v0.4 — مجسمات ديكور CC0 لمستودع الشحن (Kenney + Quaternius عبر Touhid-HZ/shooter-asset-library)؛ تنزّلها workflow لـmodels/props/",
+  "props": [
+    {
+      "id": "factory_box_large",
+      "file": "models/props/factory_box_large.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-factory-box-large.glb",
+      "source": "Kenney Factory — Box Large (CC0)"
+    },
+    {
+      "id": "factory_box_small",
+      "file": "models/props/factory_box_small.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-factory-box-small.glb",
+      "source": "Kenney Factory — Box Small (CC0)"
+    },
+    {
+      "id": "factory_box_wide",
+      "file": "models/props/factory_box_wide.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-factory-box-wide.glb",
+      "source": "Kenney Factory — Box Wide (CC0)"
+    },
+    {
+      "id": "factory_box_long",
+      "file": "models/props/factory_box_long.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-factory-box-long.glb",
+      "source": "Kenney Factory — Box Long (CC0)"
+    },
+    {
+      "id": "factory_cone",
+      "file": "models/props/factory_cone.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-factory-cone.glb",
+      "source": "Kenney Factory — Cone (CC0)"
+    },
+    {
+      "id": "scifi_shelves",
+      "file": "models/props/scifi_shelves.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/sci-fi/q-scifi-ess-prop-shelves-widetall.glb",
+      "source": "Quaternius Sci-Fi Essentials — Shelves Wide Tall (CC0)"
+    },
+    {
+      "id": "scifi_locker",
+      "file": "models/props/scifi_locker.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/sci-fi/q-scifi-ess-prop-locker.glb",
+      "source": "Quaternius Sci-Fi Essentials — Locker (CC0)"
+    },
+    {
+      "id": "scifi_crate",
+      "file": "models/props/scifi_crate.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/sci-fi/q-scifi-ess-prop-crate-large.glb",
+      "source": "Quaternius Sci-Fi Essentials — Crate Large (CC0)"
+    },
+    {
+      "id": "scifi_barrel",
+      "file": "models/props/scifi_barrel.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/sci-fi/q-scifi-ess-prop-barrel1.glb",
+      "source": "Quaternius Sci-Fi Essentials — Barrel 1 (CC0)"
+    },
+    {
+      "id": "urban_pallet",
+      "file": "models/props/urban_pallet.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-retro-urban-pallet.glb",
+      "source": "Kenney Retro Urban — Pallet (CC0)"
+    },
+    {
+      "id": "urban_dumpster",
+      "file": "models/props/urban_dumpster.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-retro-urban-detail-dumpster-closed.glb",
+      "source": "Kenney Retro Urban — Dumpster Closed (CC0)"
+    },
+    {
+      "id": "survival_workbench",
+      "file": "models/props/survival_workbench.glb",
+      "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-survival-workbench.glb",
+      "source": "Kenney Survival — Workbench (CC0)"
+    }
   ]
 }

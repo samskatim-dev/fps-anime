@@ -45,6 +45,12 @@ for (const w of cfg.weapons || []) {
     console.log('WEAPON', w.id, w.file, r.skipped ? 'ok (cached)' : 'fetched', (r.size / 1024).toFixed(1) + 'KB');
   } catch (e) { bad++; console.log('WEAPON FAIL', w.id, e.message); }
 }
+for (const pr of cfg.props || []) {
+  try {
+    const r = await download(pr.url, path.join(ROOT, pr.file), 'glb');
+    console.log('PROP', pr.id, pr.file, r.skipped ? 'ok (cached)' : 'fetched', (r.size / 1024).toFixed(1) + 'KB');
+  } catch (e) { bad++; console.log('PROP FAIL', pr.id, e.message); }
+}
 for (const m of cfg.models || []) {
   try {
     const r = await download(m.url, path.join(ROOT, m.file), 'glb');

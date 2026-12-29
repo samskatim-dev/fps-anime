@@ -208,6 +208,100 @@
     return { root: holder, len: targetLen, muzzle: new THREE.Vector3(0, 0, -targetLen / 2), ok: true };
   }
 
+  // v0.4: مجسمات ديكور CC0 للمستودع (Kenney + Quaternius عبر Touhid-HZ/shooter-asset-library)
+  var propState = { ids: 0, loaded: 0, placed: 0, failed: 0 };
+  var PROP_FILES = {
+    factory_box_large: 'models/props/factory_box_large.glb',
+    factory_box_small: 'models/props/factory_box_small.glb',
+    factory_box_wide: 'models/props/factory_box_wide.glb',
+    factory_box_long: 'models/props/factory_box_long.glb',
+    factory_cone: 'models/props/factory_cone.glb',
+    scifi_shelves: 'models/props/scifi_shelves.glb',
+    scifi_locker: 'models/props/scifi_locker.glb',
+    scifi_crate: 'models/props/scifi_crate.glb',
+    scifi_barrel: 'models/props/scifi_barrel.glb',
+    urban_pallet: 'models/props/urban_pallet.glb',
+    urban_dumpster: 'models/props/urban_dumpster.glb',
+    survival_workbench: 'models/props/survival_workbench.glb'
+  };
+  var PROP_PLACEMENTS = [
+    { id: 'factory_box_large', x: -20.6, z: 15.4, yaw: 0.2, h: 1.25, collide: true },
+    { id: 'factory_box_small', x: -19.2, z: 15.9, yaw: 0.6, h: 0.6, collide: true },
+    { id: 'factory_box_wide', x: 20.6, z: 12.8, yaw: 0.12, h: 0.85, collide: true },
+    { id: 'factory_box_long', x: 20.5, z: 15.7, yaw: -0.1, h: 0.55, collide: true },
+    { id: 'factory_cone', x: 10.2, z: 0.5, yaw: 0, h: 0.58, collide: false },
+    { id: 'factory_cone', x: 12.5, z: -0.2, yaw: 0.5, h: 0.58, collide: false },
+    { id: 'scifi_shelves', x: -22.0, z: 15.3, yaw: 0, h: 2.15, collide: true },
+    { id: 'scifi_locker', x: 21.9, z: 12.6, yaw: 0, h: 1.95, collide: true },
+    { id: 'scifi_crate', x: -19.3, z: 2.2, yaw: 0.3, h: 1.15, collide: true },
+    { id: 'scifi_barrel', x: 11.2, z: 8.5, yaw: 0, h: 1.02, collide: true },
+    { id: 'scifi_barrel', x: 12.1, z: 9.4, yaw: 0.8, h: 1.02, collide: true },
+    { id: 'urban_pallet', x: -12.0, z: 3.2, yaw: 0.15, h: 0.18, collide: false },
+    { id: 'urban_dumpster', x: 21.8, z: 16.4, yaw: 0, h: 1.18, collide: true },
+    { id: 'survival_workbench', x: -22.2, z: -13.2, yaw: 0, h: 0.95, collide: true }
+  ];
+
+  function prepPropScene(scene3) {
+    var wrap = new THREE.Group();
+    wrap.add(scene3);
+    wrap.updateMatrixWorld(true);
+    var box = new THREE.Box3().setFromObject(scene3);
+    var size = box.getSize(new THREE.Vector3());
+    var k = 1 / Math.max(0.05, size.y);
+    scene3.scale.multiplyScalar(k);
+    box.setFromObject(scene3);
+    var ctr = box.getCenter(new THREE.Vector3());
+    scene3.position.x -= ctr.x; scene3.position.z -= ctr.z; scene3.position.y -= box.min.y;
+    scene3.traverse(function (o) {
+      if (o.isMesh) {
+        o.castShadow = true; o.receiveShadow = true;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) {
+          if (!m) return;
+          if (m.map) m.map.encoding = THREE.sRGBEncoding;
+          if (m.isMeshStandardMaterial) { m.envMapIntensity = 0.8; m.needsUpdate = true; }
+        });
+      }
+    });
+    wrap.userData.size = { x: size.x * k, y: 1, z: size.z * k };
+    return wrap;
+  }
+
+  function loadProps(done) {
+    var placements = PROP_PLACEMENTS;
+    var ids = [];
+    placements.forEach(function (p) { if (ids.indexOf(p.id) < 0) ids.push(p.id); });
+    propState.ids = ids.length;
+    if (!ids.length) { done(); return; }
+    var loader = new THREE.GLTFLoader();
+    var left = ids.length;
+    function finish() { if (--left <= 0) done(); }
+    ids.forEach(function (id) {
+      loader.load(PROP_FILES[id], function (gltf) {
+        try {
+          var tpl = prepPropScene(gltf.scene);
+          placements.forEach(function (p) {
+            if (p.id !== id) return;
+            var inst = tpl.clone(true);
+            inst.scale.set(p.h, p.h, p.h);
+            inst.position.set(p.x, 0, p.z);
+            inst.rotation.y = p.yaw || 0;
+            scene.add(inst);
+            propState.placed++;
+            if (p.collide && world) {
+              var c = Math.abs(Math.cos(p.yaw || 0)), s = Math.abs(Math.sin(p.yaw || 0));
+              var sx = tpl.userData.size.x * p.h, sz2 = tpl.userData.size.z * p.h;
+              var hx = (c * sx + s * sz2) / 2, hz = (s * sx + c * sz2) / 2;
+              world.colliders.push({ minX: p.x - hx, maxX: p.x + hx, minY: 0, maxY: p.h * 0.94, minZ: p.z - hz, maxZ: p.z + hz, tall: p.h > 1.45, mesh: inst });
+            }
+          });
+          propState.loaded++;
+        } catch (e) { propState.failed++; }
+        finish();
+      }, undefined, function () { propState.failed++; finish(); });
+    });
+  }
+
   function loadAllWeapons(done) {
     var ids = window.WEAPON_ORDER || ['rifle', 'smg', 'shotgun', 'sniper', 'pistol', 'knife'];
     var left = ids.length;
@@ -255,7 +349,10 @@
     thumb.cam.position.set(0.25, 1.2, 4.3); thumb.cam.lookAt(0, 0.95, 0);
 
     // v0.3: حمّل مجسمات الأسلحة الحقيقية أول (٦ ملفات صغيرة)
-    loadAllWeapons(function () { startRoster(); });
+    // v0.4: مجسمات ديكور CC0 للمستودع ثم الأسلحة ثم الشخصيات
+    loadProps(function () {
+      loadAllWeapons(function () { startRoster(); });
+    });
     return;
     function startRoster() {
     var list = ROSTER.slice(), done = 0, total = list.length;
@@ -2766,6 +2863,7 @@
         });
         return out;
       },
+      props: function () { return { ids: propState.ids, loaded: propState.loaded, placed: propState.placed, failed: propState.failed }; },
       physics: function () {
         var p = G.player;
         if (!p) return null;

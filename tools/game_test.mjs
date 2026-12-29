@@ -172,6 +172,8 @@ try {
   check('v03-env-pmrem', gMed.env === true && gHigh.env === true, 'env=' + gMed.env);
   check('v03-glow-lights', gMed.glow >= 3 && gHigh.glow >= 5, 'glow med=' + gMed.glow + ' high=' + gHigh.glow);
   check('v03-contact-ao', gMed.contactShadows >= 20, 'contact=' + gMed.contactShadows);
+  const propsInfo = await page.evaluate(() => window.__game.api.props());
+  check('v04-props-glb', propsInfo.ids >= 10 && propsInfo.loaded === propsInfo.ids && propsInfo.placed >= 12 && propsInfo.failed === 0, JSON.stringify(propsInfo));
 
   const sfxKeys = await page.evaluate(() => window.__game.api.sfx());
   const sfxNeed = ['explosion', 'flashRing', 'bombBeep', 'bombPlanted', 'defused', 'grenadeThrow', 'grenadeBounce', 'buy', 'armorHit', 'ambientStart', 'ambientStop', 'plantTick', 'defuseTick'];
