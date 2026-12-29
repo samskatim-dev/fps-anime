@@ -75,6 +75,7 @@ jobs:
         run: |
           mkdir -p /tmp/pt && cd /tmp/pt && npm init -y >/dev/null 2>&1 && npm i puppeteer-core@23 >/dev/null 2>&1
           cp "$GITHUB_WORKSPACE/tools/game_test.mjs" /tmp/pt/test.mjs
+          python3 "$GITHUB_WORKSPACE/tools/test_prep.py" /tmp/pt/test.mjs
       - name: Serve repo on 8123
         run: |
           (cd "$GITHUB_WORKSPACE" && nohup python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/http.log 2>&1 &)
