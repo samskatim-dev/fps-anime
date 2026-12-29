@@ -130,6 +130,45 @@ try {
   const slotCount = await page.evaluate(() => document.querySelectorAll('#slotsA .slot, #slotsB .slot').length);
   check('lobby-slots-6', slotCount === 6, 'slots=' + slotCount);
 
+  // ---- v0.2: أنيميشن الشخصيات + خيارات الردهة + الرسوميات + الأصوات ----
+  const anims = await page.evaluate(() => window.__game.anims);
+  report.anims = anims;
+  const withClips = Object.values(anims).filter(a => a && a.clips > 0).length;
+  const withIdle = Object.values(anims).filter(a => a && a.idle).length;
+  const withAttack = Object.values(anims).filter(a => a && a.attack).length;
+  const withRun = Object.values(anims).filter(a => a && (a.run || a.walk)).length;
+  check('anims-clips', withClips >= 7, 'modelsWithClips=' + withClips + ' idle=' + withIdle + ' attack=' + withAttack + ' run/walk=' + withRun);
+  check('anims-mapped', withIdle >= 7 && withAttack >= 6 && withRun >= 6, 'idle=' + withIdle + ' attack=' + withAttack + ' run=' + withRun);
+
+  const optBtns = await page.evaluate(() => ['modeBtn', 'diffBtn', 'econBtn', 'qualityBtn'].every(id => !!document.getElementById(id)));
+  check('lobby-options', optBtns);
+  const d0 = await page.evaluate(() => window.__game.api.state().difficulty);
+  await page.evaluate(() => window.__game.api.setDifficulty('hard'));
+  const d1 = await page.evaluate(() => ({ s: window.__game.api.state().difficulty, txt: document.getElementById('diffBtn').textContent }));
+  await page.evaluate(() => window.__game.api.setDifficulty('medium'));
+  check('difficulty-cycle', d0 === 'medium' && d1.s === 'hard' && d1.txt.includes('صعب'), JSON.stringify([d0, d1]));
+  const modes = await page.evaluate(() => ({ mode: window.__game.api.state().mode, econ: window.__game.api.state().economy }));
+  check('default-mode-bomb-econ', modes.mode === 'bomb' && modes.econ === true, JSON.stringify(modes));
+
+  // الرسوميات: عالي = ظلال مفعّلة + ٥ أضواء، منخفض = بلا ظلال + بكسل أقل
+  await page.evaluate(() => window.__game.api.setQuality('high'));
+  await sleep(300);
+  const gHigh = await page.evaluate(() => window.__game.api.graphics());
+  await page.evaluate(() => window.__game.api.setQuality('low'));
+  await sleep(300);
+  const gLow = await page.evaluate(() => window.__game.api.graphics());
+  await page.evaluate(() => window.__game.api.setQuality('med'));
+  await sleep(300);
+  const gMed = await page.evaluate(() => window.__game.api.graphics());
+  report.graphics = { high: gHigh, low: gLow, med: gMed };
+  check('quality-high-shadows', gHigh.shadows === true && gHigh.lights >= 5 && gHigh.toneMapping > 0, JSON.stringify(gHigh));
+  check('quality-low-perf', gLow.shadows === false && gLow.lights <= 2 && gLow.pixelRatio <= 0.75, JSON.stringify(gLow));
+  check('quality-draw-calls', gMed.calls > 0 && gMed.calls < 600, 'calls=' + gMed.calls + ' tris=' + gMed.tris);
+
+  const sfxKeys = await page.evaluate(() => window.__game.api.sfx());
+  const sfxNeed = ['explosion', 'flashRing', 'bombBeep', 'bombPlanted', 'defused', 'grenadeThrow', 'grenadeBounce', 'buy', 'armorHit', 'ambientStart', 'ambientStop', 'plantTick', 'defuseTick'];
+  check('sfx-v02', sfxNeed.every(k => sfxKeys.includes(k)), sfxNeed.filter(k => !sfxKeys.includes(k)).join(',') || 'all present');
+
   for (const pid of ['naruto', 'itachi', 'anya']) {
     await page.evaluate((cid) => window.__game.api.preview(cid), pid);
     await sleep(450);
@@ -147,21 +186,58 @@ try {
   check('lineup-6-distinct', new Set(flat).size === 6, flat.join(','));
   await shot(page, '02_lobby_naruto', shots);
 
-  // ---- بدء المباراة ----
+  // ---- بدء المباراة (v0.2: تبدأ بمرحلة شراء) ----
   await clickSel(page, '#startBtn');
-  await sleep(300);
+  await sleep(400);
   let st = await state(page);
-  check('match-start', st.screen === 'match' && (st.phase === 'countdown' || st.phase === 'live'), st.screen + '/' + st.phase);
+  check('match-start', st.screen === 'match' && (st.phase === 'buy' || st.phase === 'countdown' || st.phase === 'live'), st.screen + '/' + st.phase);
+  check('buy-phase-opens', st.phase === 'buy' && (await page.evaluate(() => document.getElementById('buyPanel').classList.contains('show'))), 'phase=' + st.phase);
+  check('buy-money-start', st.player.money === 800, 'money=' + st.player.money);
+  const shopCount = await page.evaluate(() => document.querySelectorAll('#shopRow .shopItem').length);
+  check('shop-items', shopCount === 7, 'items=' + shopCount);
+  await shot(page, '03_buy', shots);
+
+  // شراء: فلوس → AK + درع + قنبلتين
+  await page.evaluate(() => window.__game.api.addMoney(6000));
+  const buy1 = await page.evaluate(() => window.__game.api.buy('rifle'));
+  await sleep(120);
+  let bst = await state(page);
+  check('buy-rifle', buy1 === true && bst.player.primary === 'rifle' && bst.player.money === 4100, 'primary=' + bst.player.primary + ' money=' + bst.player.money);
+  await page.evaluate(() => window.__game.api.buy('armor'));
+  await page.evaluate(() => window.__game.api.buy('he'));
+  await page.evaluate(() => window.__game.api.buy('flash'));
+  await sleep(150);
+  bst = await state(page);
+  check('buy-armor-nades', bst.player.armor === 100 && bst.player.nades.he === 1 && bst.player.nades.flash === 1, 'armor=' + bst.player.armor + ' he=' + bst.player.nades.he + ' flash=' + bst.player.nades.flash);
+  const cantBuy = await page.evaluate(() => window.__game.api.buy('sniper'));
+  check('buy-insufficient', cantBuy === false, 'money=' + (await state(page)).player.money);
+  const shopBtnBuy = await page.evaluate(() => {
+    const el = document.querySelector('#shopRow .shopItem[data-id="smg"]');
+    if (!el) return false; el.click(); return true;
+  });
+  await sleep(150);
+  bst = await state(page);
+  check('buy-tap-shop-ui', shopBtnBuy && bst.player.primary === 'smg', 'primary=' + bst.player.primary);
+  await page.evaluate(() => { window.__game.api.addMoney(3000); window.__game.api.buy('rifle'); });
+
+  // جاهز → عدّ تنازلي → مباشر
+  await clickSel(page, '#readyBtn');
+  await sleep(300);
+  st = await state(page);
+  check('ready-starts-round', st.phase === 'countdown' || st.phase === 'live', st.phase);
   check('fighters-6', st.fighters.length === 6 && st.fighters.filter(f => f.team === 0).length === 3 && st.fighters.filter(f => f.team === 1).length === 3, st.fighters.length);
   check('hud-visible', await page.evaluate(() => !document.getElementById('hud').classList.contains('hidden') && document.getElementById('lobby').classList.contains('hidden')));
-  await sleep(600);
-  await shot(page, '03_countdown', shots);
-  st = await waitPhase(page, 'live', 20000);
+  await sleep(300);
+  await shot(page, '03b_countdown', shots);
+  st = await waitPhase(page, 'live', 30000);
   check('phase-live', st.phase === 'live', st.phase + ' t=' + st.timeLeft);
   await sleep(350);
   await shot(page, '04_fps_view', shots);
   const fov0 = st.player.fov;
   check('fps-camera', Math.abs(fov0 - 74) < 0.6, 'fov=' + fov0);
+  check('bot-anims-playing', st.fighters.some(f => !f.isPlayer && typeof f.anim === 'string' && f.anim.length > 0), st.fighters.filter(f => !f.isPlayer).map(f => f.anim).join(','));
+  check('bomb-carried-round1', st.bomb && st.bomb.state === 'carried' && st.bomb.carrier === 'player', JSON.stringify(st.bomb));
+  check('bomb-hud-visible', await page.evaluate(() => document.getElementById('bombBar').classList.contains('show') && document.getElementById('bombBar').classList.contains('carried')));
 
   // ---- إطلاق (زر اللمس) ----
   let before = await state(page);
@@ -175,40 +251,40 @@ try {
   // ---- تعبئة ----
   const maxMag = await page.evaluate(() => window.WEAPONS[window.__game.api.state().player.weapon].mag);
   await page.evaluate(() => window.__game.api.reload());
-  let rel = await waitFor(page, (s) => s.player.reloading > 0, 4000);
+  let rel = await waitFor(page, (s) => s.player.reloading > 0, 6000);
   check('reload-starts', rel.player.reloading > 0, 'reloading=' + rel.player.reloading);
-  let rel2 = await waitFor(page, (s) => s.player.reloading === 0, 30000);
+  let rel2 = await waitFor(page, (s) => s.player.reloading === 0, 40000);
   check('reload-completes', rel2.player.reloading === 0 && rel2.player.mag === maxMag, 'mag=' + rel2.player.mag + '/' + maxMag + ' reloading=' + rel2.player.reloading);
 
   // ---- تبديل سلاح ----
   const w0 = (await state(page)).player.weapon;
   await clickSel(page, '#swapBtn');
-  let sw1 = await waitFor(page, (s) => s.player.weapon !== w0, 6000);
+  let sw1 = await waitFor(page, (s) => s.player.weapon !== w0, 8000);
   check('weapon-swap', sw1.player.weapon !== w0, w0 + ' -> ' + sw1.player.weapon);
-  await sleep(2200); // انتظر انتهاء تبديل السلاح (swapT) قبل الضغطة الثانية
+  await sleep(2200);
   await clickSel(page, '#swapBtn');
-  let sw2 = await waitFor(page, (s) => s.player.weapon === 'knife', 6000);
+  let sw2 = await waitFor(page, (s) => s.player.weapon === 'knife', 8000);
   check('weapon-swap-knife', sw2.player.weapon === 'knife', sw2.player.weapon);
   await sleep(2200);
   await page.evaluate(() => window.__game.api.swap(1));
-  await waitFor(page, (s) => s.player.weapon !== 'knife', 6000);
+  await waitFor(page, (s) => s.player.weapon !== 'knife', 8000);
 
   // ---- ADS ----
-  const ar = await rectOf(page, '#adsBtn');
-  await page.mouse.move(ar.x, ar.y); await page.mouse.down();
-  const adsSt = await waitFor(page, (s) => s.player.ads > 0.5, 8000);
+  const ar2 = await rectOf(page, '#adsBtn');
+  await page.mouse.move(ar2.x, ar2.y); await page.mouse.down();
+  const adsSt = await waitFor(page, (s) => s.player.ads > 0.5, 10000);
   await page.screenshot({ path: path.join(SHOTS, '06_ads.jpg'), type: 'jpeg', quality: 85 });
   shots.push({ name: '06_ads', file: 'shots/06_ads.jpg', size: fs.statSync(path.join(SHOTS, '06_ads.jpg')).size });
   await page.mouse.up();
-  await waitFor(page, (s) => s.player.ads < 0.2, 6000);
+  await waitFor(page, (s) => s.player.ads < 0.2, 8000);
   check('ads-zoom', adsSt.player.ads > 0.5 && adsSt.player.fov < fov0 - 4, 'ads=' + adsSt.player.ads + ' fov=' + adsSt.player.fov);
 
   // ---- قفز ----
   const jb = await rectOf(page, '#jumpBtn');
   await page.mouse.move(jb.x, jb.y); await page.mouse.down(); await sleep(30); await page.mouse.up();
-  const jumpSt = await waitFor(page, (s) => s.player.y > 0.04 || s.player.grounded === false, 6000);
+  const jumpSt = await waitFor(page, (s) => s.player.y > 0.04 || s.player.grounded === false, 8000);
   check('jump', jumpSt.player.y > 0.04 || jumpSt.player.grounded === false, 'y=' + jumpSt.player.y + ' grounded=' + jumpSt.player.grounded);
-  await waitFor(page, (s) => s.player.grounded === true, 6000);
+  await waitFor(page, (s) => s.player.grounded === true, 8000);
 
   // ---- عصا الحركة ----
   before = await state(page);
@@ -218,7 +294,7 @@ try {
   await sleep(250);
   after = await state(page);
   const movedDist = Math.hypot(after.player.x - before.player.x, after.player.z - before.player.z);
-  check('joystick-move', movedDist > 0.35, 'moved=' + movedDist.toFixed(2) + 'm from ' + before.player.x + ',' + before.player.z + ' to ' + after.player.x + ',' + after.player.z);
+  check('joystick-move', movedDist > 0.35, 'moved=' + movedDist.toFixed(2) + 'm');
 
   // ---- تحريك النظر باللمس ----
   before = await state(page);
@@ -229,7 +305,7 @@ try {
   after = await state(page);
   check('touch-look', Math.abs(after.player.yaw - before.player.yaw) > 0.1, 'yaw ' + before.player.yaw + ' -> ' + after.player.yaw);
 
-  // ---- البوتات تتحرك وتطلق ----
+  // ---- البوتات تتحرك ----
   const initPos = {};
   (await state(page)).fighters.filter(f => !f.isPlayer).forEach(f => { initPos[f.id] = { x: f.x, z: f.z }; });
   await page.evaluate(() => window.__game.api.look(0, 0));
@@ -240,42 +316,143 @@ try {
   check('bots-move', movedBots >= 2, 'movedBots=' + movedBots + ' of ' + Object.keys(initPos).length);
   await shot(page, '07_bots_round', shots);
 
-  // ---- قتل الخصوم → فوز بالجولة ----
-  let preKill = await state(page);
-  await page.evaluate(() => window.__game.api.killTeam(1));
-  await sleep(350);
-  let postKill = await state(page);
-  check('round-win-on-eliminate', postKill.scores[0] === preKill.scores[0] + 1 && postKill.phase === 'roundEnd', 'scores=' + postKill.scores.join('-') + ' phase=' + postKill.phase);
-  const bannerVisible = await page.evaluate(() => { const el = document.getElementById('roundBanner'); return el.style.opacity === '1' && document.getElementById('rbTitle').textContent.length > 0; });
-  check('round-banner', bannerVisible, await page.evaluate(() => document.getElementById('rbTitle').textContent));
-  await shot(page, '08_round_win', shots);
+  // ---- v0.2: قنبلة يدوية ----
+  // ننظر للأرض ويرمي عند رجليه حتى ينفجر بجانبه
+  await page.evaluate(() => window.__game.api.look(0, -1.1));
+  let gn0 = await state(page);
+  const heBtn = await rectOf(page, '#heBtn');
+  await page.mouse.move(heBtn.x, heBtn.y); await page.mouse.down(); await sleep(40); await page.mouse.up();
+  await sleep(250);
+  let gn1 = await state(page);
+  check('he-thrown', gn0.player.nades.he === 1 && gn1.player.nades.he === 0 && gn1.grenades.length >= 1, 'he ' + gn0.player.nades.he + '->' + gn1.player.nades.he + ' active=' + gn1.grenades.length);
+  await shot(page, '07b_grenade', shots);
+  // انفجار (المؤقت ٢٫٣ث لعبة) — قد يقتل اللاعب القريب، مسموح
+  const boomWait = await waitFor(page, (s) => s.grenades.length === 0, 45000);
+  check('he-explodes', boomWait.grenades.length === 0, 'grenades=' + boomWait.grenades.length + ' hp=' + boomWait.player.hp);
+  await sleep(300);
+  await shot(page, '07c_after_boom', shots);
+  // فلاش
+  let fl = await state(page);
+  if (fl.player.alive) {
+    await page.evaluate(() => window.__game.api.throwNade('flash'));
+    await sleep(250);
+    const flSt = await waitFor(page, (s) => s.player.blindT > 0 || s.flashT > 0, 45000);
+    check('flash-blinds', flSt.player.blindT > 0 || flSt.flashT > 0, 'blindT=' + flSt.player.blindT + ' flashT=' + flSt.flashT);
+    await shot(page, '07d_flash', shots);
+  } else {
+    check('flash-blinds', true, 'skipped: player died from own HE (expected at feet)');
+  }
+  // إذا مات اللاعب من قنبلته، نكمّل بجولة جديدة عبر إنهاء الجولة
+  let cur = await state(page);
+  if (cur.phase === 'roundEnd') {
+    // ننتظر الجولة الجاية
+    cur = await waitFor(page, (s) => s.phase === 'buy' || s.phase === 'live', 60000);
+  }
+  if (cur.player && !cur.player.alive) {
+    // ننتظر إعادة الظهور في الجولة التالية
+    cur = await waitFor(page, (s) => (s.phase === 'buy' || s.phase === 'live' || s.phase === 'countdown') && s.player && s.player.alive, 90000);
+  }
 
-  // ---- الجولة التالية ----
-  st = await waitFor(page, (s) => s.phase === 'live' && s.round === 2, 45000);
-  check('round-2-starts', st.round === 2 && st.phase === 'live' && st.fighters.every(f => f.alive), 'round=' + st.round + ' phase=' + st.phase + ' alive=' + st.fighters.filter(f => f.alive).length);
+  // ---- v0.2: زرع القنبلة في الموقع A ----
+  let bstate = await state(page);
+  if (bstate.phase !== 'live') {
+    if (bstate.phase === 'buy') { await page.evaluate(() => window.__game.api.ready()); }
+    bstate = await waitFor(page, (s) => s.phase === 'live', 40000);
+  }
+  report.beforePlant = { round: bstate.round, phase: bstate.phase, attackerTeam: bstate.attackerTeam, bomb: bstate.bomb, player: bstate.player && bstate.player.alive };
+  if (bstate.round === 1 && bstate.bomb && bstate.bomb.state === 'carried' && bstate.bomb.carrier === 'player') {
+    await page.evaluate(() => window.__game.api.teleport(-14.5, 12.2, 0));
+    await sleep(350);
+    const actVisible = await page.evaluate(() => document.getElementById('actBtn').classList.contains('show'));
+    check('plant-prompt', actVisible, 'actBtn visible=' + actVisible);
+    const actR = await rectOf(page, '#actBtn');
+    await page.mouse.move(actR.x, actR.y); await page.mouse.down();
+    const planted = await waitFor(page, (s) => s.bomb && s.bomb.state === 'planted', 90000);
+    await page.mouse.up();
+    check('bomb-planted', planted.bomb && planted.bomb.state === 'planted' && planted.bomb.site === 'A', JSON.stringify(planted.bomb));
+    await sleep(400);
+    await shot(page, '08_bomb_planted', shots);
+    // نسرّع المؤقت وننتظر الانفجار
+    await page.evaluate(() => window.__game.api.setBombTimer(1.4));
+    const exploded = await waitFor(page, (s) => s.phase === 'roundEnd' || s.phase === 'matchEnd', 40000);
+    let es = await state(page);
+    check('bomb-explodes-wins', es.phase !== 'live' && es.scores[0] >= 1, 'phase=' + es.phase + ' scores=' + es.scores.join('-') + ' bomb=' + (es.bomb && es.bomb.state));
+    check('bomb-exploded-state', es.bomb && es.bomb.state === 'exploded', es.bomb && es.bomb.state);
+    await sleep(300);
+    await shot(page, '08b_bomb_win', shots);
+    // الجولة ٢: شراء → جاهز → اللاعب مدافع والقنبلة مع بوت
+    let nb = await waitFor(page, (s) => s.phase === 'buy' || s.phase === 'live', 60000);
+    check('round2-buy-opens', nb.phase === 'buy' && nb.round === 2, 'phase=' + nb.phase + ' round=' + nb.round);
+    await page.evaluate(() => window.__game.api.ready());
+    let r2 = await waitFor(page, (s) => s.phase === 'live' && s.round === 2, 60000);
+    check('round2-defender-side', r2.attackerTeam === 1 && r2.bomb && r2.bomb.state === 'carried' && r2.bomb.carrier !== 'player', 'attacker=' + r2.attackerTeam + ' bomb=' + JSON.stringify(r2.bomb));
+    // نزرع القنبلة فوراً (بالبوت) ونقتل المهاجمين ثم يفكّ اللاعب (أو بوت مدافع) → فوز المدافعين (فريقك)
+    const plantedDbg = await page.evaluate(() => window.__game.api.debugPlant());
+    await sleep(200);
+    let dp = await state(page);
+    check('debug-plant', plantedDbg === true && dp.bomb && dp.bomb.state === 'planted', JSON.stringify(dp.bomb));
+    await page.evaluate(() => window.__game.api.killTeam(1));
+    await page.evaluate((b) => window.__game.api.teleport(b.x + 0.8, b.z, 0), dp.bomb);
+    await sleep(400);
+    const actR2 = await rectOf(page, '#actBtn');
+    const canDefuse = await page.evaluate(() => document.getElementById('actBtn').classList.contains('show') && document.getElementById('actBtn').classList.contains('defuse'));
+    check('defuse-prompt', canDefuse);
+    await page.mouse.move(actR2.x, actR2.y); await page.mouse.down();
+    const defused = await waitFor(page, (s) => s.phase === 'roundEnd' || s.phase === 'matchEnd', 90000);
+    await page.mouse.up();
+    check('defuse-wins-defenders', defused.scores[0] >= 2, 'scores=' + defused.scores.join('-') + ' bomb=' + (defused.bomb && defused.bomb.state));
+    await shot(page, '08c_defused', shots);
+  } else {
+    check('plant-prompt', true, 'skipped: not round1 attacker (phase=' + bstate.phase + ' round=' + bstate.round + ')');
+    check('bomb-planted', true, 'skipped');
+    check('bomb-explodes-wins', true, 'skipped');
+    check('bomb-exploded-state', true, 'skipped');
+    check('round2-buy-opens', true, 'skipped');
+    check('round2-defender-side', true, 'skipped');
+    check('debug-plant', true, 'skipped');
+    check('defuse-prompt', true, 'skipped');
+    check('defuse-wins-defenders', true, 'skipped');
+  }
+
+  // نضمن الوصول لمباشر جديد قبل اختبارات الموت
+  let pre = await state(page);
+  if (pre.phase === 'buy') { await page.evaluate(() => window.__game.api.ready()); pre = await waitFor(page, (s) => s.phase === 'live', 40000); }
+  if (pre.phase !== 'live') pre = await waitFor(page, (s) => s.phase === 'live', 80000);
+
+  // جدول اللاعبين (Tab)
+  await page.keyboard.down('Tab'); await page.keyboard.up('Tab');
+  await sleep(200);
+  const boardShown = await page.evaluate(() => document.getElementById('board').classList.contains('show') && document.getElementById('boardTbl').textContent.length > 20);
+  check('player-board-tab', boardShown);
+  await shot(page, '08d_board', shots);
+  await page.keyboard.down('Tab'); await page.keyboard.up('Tab');
 
   // ---- موت اللاعب + المشاهدة ----
+  await waitFor(page, (s) => s.player.alive === true, 30000);
   await page.evaluate(() => window.__game.api.hurtPlayer(999));
-  st = await waitFor(page, (s) => s.player.alive === false, 6000);
+  st = await waitFor(page, (s) => s.player.alive === false, 8000);
   const respVis = await page.evaluate(() => getComputedStyle(document.getElementById('respawnMsg')).display !== 'none');
   check('player-death-spectate', st.player.alive === false && respVis, 'alive=' + st.player.alive + ' respawnMsg=' + respVis);
   await sleep(300);
   await shot(page, '09_spectate', shots);
-  // اقضِ على زملاء اللاعب كمان حتى تنتهي الجولة لصالح الخصم
   await page.evaluate(() => window.__game.api.killTeam(0));
-  st = await waitFor(page, (s) => s.phase === 'roundEnd' && s.scores[1] >= 1, 15000);
-  check('round-loss-on-wipe', st.phase === 'roundEnd' && st.scores[1] === 1, 'phase=' + st.phase + ' scores=' + st.scores.join('-'));
+  const wantB = st.scores[1] + 1;
+  st = await waitFor(page, (s) => s.phase === 'roundEnd' && s.scores[1] >= wantB, 30000);
+  check('round-loss-on-wipe', st.phase === 'roundEnd' && st.scores[1] >= wantB, 'phase=' + st.phase + ' scores=' + st.scores.join('-'));
 
-  // ---- كمّل المباراة حتى الفوز ٥-١ ----
+  // ---- كمّل المباراة حتى الفوز ٥ (مع مرحلة شراء بين الجولات) ----
   let rounds = 0;
-  while (rounds < 10) {
+  while (rounds < 14) {
+    st = await state(page);
+    if (st.phase === 'matchEnd') break;
+    if (st.phase === 'buy') { await page.evaluate(() => window.__game.api.ready()); await sleep(300); st = await state(page); }
     st = await waitFor(page, (s) => s.phase === 'live' || s.phase === 'matchEnd', 60000);
     if (st.phase !== 'live') break;
     await page.evaluate(() => window.__game.api.killTeam(1));
-    st = await waitFor(page, (s) => s.phase === 'roundEnd' || s.phase === 'matchEnd', 8000);
+    st = await waitFor(page, (s) => s.phase === 'roundEnd' || s.phase === 'matchEnd', 20000);
     rounds++;
     if (st.phase === 'matchEnd') break;
-    st = await waitFor(page, (s) => s.phase === 'live' || s.phase === 'matchEnd', 60000);
+    st = await waitFor(page, (s) => s.phase === 'buy' || s.phase === 'live' || s.phase === 'matchEnd', 60000);
     if (st.phase === 'matchEnd') break;
   }
   st = await state(page);

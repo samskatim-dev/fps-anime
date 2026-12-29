@@ -192,6 +192,85 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
 #resMeta{color:var(--mut);font-size:12.5px;margin-bottom:10px}
 #result .btnRow{flex-direction:row;justify-content:center;flex-wrap:wrap}
 
+
+/* ---------- v0.2: خيارات الردهة ---------- */
+#optRow{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto}
+#optRow .miniBtn{flex:1 1 46%;padding:4px 4px;font-size:10.5px;white-space:nowrap;text-align:center}
+#optRow .miniBtn b{color:var(--gold)}
+.miniBtn.on{border-color:var(--gold);box-shadow:0 0 0 1px #ffc23c44 inset}
+
+/* ---------- v0.2: قنبلة / هدف الموقع ---------- */
+#bombBar{display:none;margin-top:2px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:2px 10px;font-size:11px;font-weight:800;align-items:center;gap:6px;backdrop-filter:blur(4px)}
+#bombBar.show{display:flex}
+#bombBar .ic{font-size:13px}
+#bombBar.planted{border-color:#ff5647;color:#ffd0c8;animation:bombPulse .6s infinite alternate}
+#bombBar.carried{border-color:#ffc23c;color:#ffe6a8}
+#bombBar.dropped{border-color:#7fd2ff;color:#d6efff}
+@keyframes bombPulse{from{box-shadow:0 0 0 #ff564700}to{box-shadow:0 0 14px #ff564788}}
+#bombTimer{font-size:15px;font-weight:900;color:#ff6a5a;min-width:26px}
+#bombHint{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#ffe6a8;background:#0b1320cc;border:1px solid #ffc23c66;border-radius:9px;padding:3px 10px;white-space:nowrap;display:none;text-align:center}
+
+/* ---------- v0.2: زر الإجراء (زرع/فك) ---------- */
+#actBtn{position:absolute;left:50%;top:58%;transform:translateX(-50%);z-index:38;display:none;flex-direction:column;align-items:center;gap:3px;
+  min-width:132px;padding:8px 16px;border-radius:14px;border:2px solid var(--gold);background:#1c1608ee;color:#ffe6a8;font-weight:900;font-size:13px;pointer-events:auto;touch-action:none;text-shadow:0 1px 2px #000}
+#actBtn.show{display:flex}
+#actBtn.defuse{border-color:#7fd2ff;color:#d6efff;background:#0a1a2cee}
+#actBtn small{font-size:10px;font-weight:700;opacity:.85}
+#actProg{width:100%;height:5px;border-radius:99px;background:#ffffff22;overflow:hidden}
+#actProg i{display:block;height:100%;width:0%;background:var(--gold)}
+#actBtn.defuse #actProg i{background:#7fd2ff}
+
+/* ---------- v0.2: قنابل HUD ---------- */
+.nadeBtn{position:absolute;width:50px;height:50px;border-radius:50%;border:2px solid #ffb34788;background:#3a2a0faa;color:#fff;font-weight:800;font-size:11px;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-shadow:0 1px 2px #000}
+.nadeBtn b{font-size:13px;color:var(--gold)}
+.nadeBtn.empty{opacity:.35}
+#heBtn{right:186px;bottom:24px}
+#flashBtn{right:206px;bottom:86px;border-color:#bfe4ff88;background:#13283daa}
+#flashBtn b{color:#bfe4ff}
+
+/* ---------- v0.2: فلاش ---------- */
+#flashBlind{position:fixed;inset:0;pointer-events:none;z-index:37;background:#fff;opacity:0;transition:opacity .08s}
+
+/* ---------- v0.2: شاشة الشراء ---------- */
+#buyPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;width:min(94vw,640px);
+  background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 12px 40px #000a;pointer-events:auto;display:none}
+#buyPanel.show{display:block}
+#buyHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#buyHead b{font-size:15px;font-weight:900}
+#buyMoney{color:var(--gold);font-weight:900;font-size:16px}
+#buyTime{color:var(--mut);font-size:12px;font-weight:700}
+#shopRow{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+#shopRow::-webkit-scrollbar{display:none}
+.shopItem{flex:0 0 auto;width:86px;border-radius:11px;border:1.5px solid var(--line);background:#0f1a2cdd;padding:5px 5px 6px;text-align:center;cursor:pointer;position:relative}
+.shopItem .ic{font-size:16px;line-height:1}
+.shopItem .nm{display:block;font-size:11px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopItem .sb{display:block;font-size:9px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopItem .pr{display:block;font-size:12px;font-weight:900;color:var(--gold);margin-top:2px}
+.shopItem.owned{border-color:#4fd18b88;box-shadow:0 0 0 1px #4fd18b44 inset}
+.shopItem.cant{opacity:.45}
+.shopItem .tagOwn{position:absolute;top:2px;left:3px;font-size:8px;font-weight:800;color:var(--green)}
+#buyFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+#buyLoad{font-size:10px;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#readyBtn{border:0;border-radius:11px;padding:7px 16px;font-size:14px;font-weight:900;background:linear-gradient(180deg,#ffd257,#f2a516);color:#201400;white-space:nowrap;flex:0 0 auto}
+#readyBtn:active{transform:translateY(1px)}
+
+/* ---------- v0.2: جدول اللاعبين (Tab) ---------- */
+#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:44;width:min(88vw,420px);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:none;pointer-events:none}
+#board.show{display:block}
+#board table{width:100%;border-collapse:collapse;font-size:11px}
+#board th,#board td{padding:2px 4px;text-align:right;font-weight:700}
+#board th{color:var(--mut);font-size:10px}
+#board tr.t0 td:first-child{color:#8fd0ff}
+#board tr.t1 td:first-child{color:#ff9a8f}
+
+@media (max-height:360px){
+  .nadeBtn{width:44px;height:44px;font-size:10px}
+  #heBtn{right:168px;bottom:22px}
+  #flashBtn{right:184px;bottom:80px}
+  #buyPanel{padding:7px 9px}
+  .shopItem{width:78px}
+}
+
 @media (max-height:360px){
   .brand b{font-size:20px} #lobbyLeft{top:38px;gap:5px} .slot{height:46px} .slot img{width:32px;height:36px}
   #startBtn{height:40px;font-size:17px} .card{width:56px} .card img{height:40px} #heroName{font-size:24px!important}
@@ -234,7 +313,12 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
     <button id="startBtn">ابدأ المعركة</button>
     <div class="lobbyFoot">
       <button class="miniBtn" id="shuffleBtn">🔀 خلط الفرق</button>
-      <button class="miniBtn" id="qualityBtn">الرسوميات: <b>متوسط</b></button>
+      <div id="optRow">
+        <button class="miniBtn" id="modeBtn">الوضع: <b>قنبلة</b></button>
+        <button class="miniBtn" id="diffBtn">الصعوبة: <b>متوسط</b></button>
+        <button class="miniBtn" id="econBtn">الشراء: <b>مفعّل</b></button>
+        <button class="miniBtn" id="qualityBtn">الرسوميات: <b>متوسط</b></button>
+      </div>
     </div>
   </div>
 
@@ -259,6 +343,7 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
       <div class="dash">—</div><div class="sc b" id="scoreB">٠</div><div class="tm b">الخصم</div>
     </div>
     <div id="sbSub"><span id="roundLbl">الجولة ١</span><span id="timer">١:١٥</span></div>
+    <div id="bombBar"><span class="ic">💣</span><span id="bombTxt">القنبلة</span><span id="bombTimer"></span></div>
   </div>
   <button id="pauseBtn">❚❚</button>
   <div id="weaponBox">
@@ -277,7 +362,7 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
   <div id="roundBanner"><b id="rbTitle"></b><span id="rbSub"></span></div>
   <div id="respawnMsg">خرجت!<small id="respSub">تشاهد زميلك…</small></div>
   <div id="countdown"><b id="cdNum">٣</b><span id="cdTxt">استعد!</span></div>
-  <div id="hintBar">WASD للحركة • الماوس للتوجيه • كليبس للإطلاق • R إعادة تعبئة • ١٢٣ للتبديل</div>
+  <div id="hintBar">WASD للحركة • الماوس للتوجيه • كليبس للإطلاق • R تعبئة • G قنبلة • E زرع/فك • Tab جدول</div>
   <div id="controls">
     <div id="lookZone"></div>
     <div id="joy"><i id="joyKnob"></i></div>
@@ -286,8 +371,25 @@ button{font-family:var(--font);cursor:pointer;color:var(--fg)}
     <button class="roundBtn" id="swapBtn">بدّل</button>
     <button class="roundBtn" id="jumpBtn">قفز</button>
     <button class="roundBtn" id="adsBtn">تصويب</button>
+    <button class="nadeBtn" id="heBtn">HE <b>0</b></button>
+    <button class="nadeBtn" id="flashBtn">FL <b>0</b></button>
   </div>
+  <div id="bombHint"></div>
+  <button id="actBtn"><span id="actTxt">زرع القنبلة</span><small id="actSub">استمر بالضغط</small><span id="actProg"><i id="actFill"></i></span></button>
+  <div id="buyPanel">
+    <div id="buyHead">
+      <div><b>شراء العتاد</b> <span id="buyTime">١٢ث</span></div>
+      <div>معك <span id="buyMoney">٨٠٠$</span></div>
+    </div>
+    <div id="shopRow"></div>
+    <div id="buyFoot">
+      <div id="buyLoad">العتاد: —</div>
+      <button id="readyBtn">جاهز ✓</button>
+    </div>
+  </div>
+  <div id="board"><table id="boardTbl"></table></div>
 </div>
+<div id="flashBlind"></div>
 <div id="dmgFlash"></div>
 
 <!-- ============ PAUSE ============ -->
