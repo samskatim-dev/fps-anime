@@ -45,6 +45,52 @@ jobs:
             git commit -m "source: apply batched upload [skip ci]" || true
             git push origin main || true
           fi
+      - name: Apply v0.5e patch (tools/v05e_patch.part1)
+        run: |
+          if [ -f tools/v05e_patch.part1 ]; then
+          python3 - <<'PY'
+          import base64, lzma, re, sys
+          s = ''.join(open('tools/v05e_patch.part1').read().split())
+          txt = lzma.decompress(base64.b64decode(s)).decode('utf-8')
+          lines = txt.splitlines(keepends=True)
+          i = 0; cur_path = None; f = None; delta = 0
+          def flush():
+              if cur_path is not None:
+                  open(cur_path, 'w', encoding='utf-8').write(''.join(f))
+                  print('patched', cur_path)
+          while i < len(lines):
+              L = lines[i]
+              if L.startswith('--- a/'):
+                  flush(); cur_path = L[6:].strip(); i += 2
+                  f = open(cur_path, encoding='utf-8').read().splitlines(keepends=True); delta = 0
+              elif L.startswith('@@'):
+                  m = re.match(r'@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@', L)
+                  start = int(m.group(1)) - 1 + delta; i += 1
+                  old = []; new = []
+                  while i < len(lines) and not lines[i].startswith('@@') and not lines[i].startswith('--- a/'):
+                      p = lines[i]
+                      if p.startswith('+'): new.append(p[1:])
+                      elif p.startswith('-'): old.append(p[1:])
+                      elif p.startswith(' '): old.append(p[1:]); new.append(p[1:])
+                      elif p.startswith('\\'): pass
+                      else: break
+                      i += 1
+                  if f[start:start+len(old)] != old:
+                      print('PATCH MISMATCH', cur_path, start); sys.exit(1)
+                  f[start:start+len(old)] = new
+                  delta += len(new) - len(old)
+              else:
+                  i += 1
+          flush()
+          PY
+          rm -f tools/v05e_patch.part1
+          git add -A
+          git reset -q .github
+          git config user.name "pally-build"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "source: apply v0.5e patch [skip ci]" || true
+          git push origin main || true
+          fi
       - name: Fetch GLB models + three.js libs + props + weapons
         run: node tools/fetch_assets.mjs
       - name: Optimize raw models (operators - Quaternius base + UAL clips)
