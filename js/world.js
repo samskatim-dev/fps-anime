@@ -214,11 +214,11 @@
     barrier(-8, 13.5, false); barrier(8.5, 13.5, false); barrier(-8.5, -13.5, false); barrier(8.5, -13.5, false);
 
     // ---------- الإضاءة ----------
-    var hemi = new THREE.HemisphereLight(0xcfe2ff, 0x2b3038, 0.95); scene.add(hemi);
-    var sun = new THREE.DirectionalLight(0xfff1dc, 0.85); sun.position.set(14, 24, 10); scene.add(sun);
+    var hemi = new THREE.HemisphereLight(0xcfe2ff, 0x2b3038, 0.78); scene.add(hemi);
+    var sun = new THREE.DirectionalLight(0xfff1dc, 0.7); sun.position.set(14, 24, 10); scene.add(sun);
     var lamps = [[-12, -8], [12, -8], [-12, 8], [12, 8], [0, 0]];
     lamps.forEach(function (p, i) {
-      var pl = new THREE.PointLight(0xffc27a, 0.75, 26, 2); pl.position.set(p[0], 5.6, p[1]); scene.add(pl);
+      var pl = new THREE.PointLight(0xffc27a, 0.6, 26, 2); pl.position.set(p[0], 5.6, p[1]); scene.add(pl);
       var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), mats.lamp); bulb.position.set(p[0], 6.3, p[1]); scene.add(bulb);
       var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.6, 4), mats.dark); cord.position.set(p[0], 7.15, p[1]); scene.add(cord);
     });
