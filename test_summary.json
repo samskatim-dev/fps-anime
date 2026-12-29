@@ -1,10 +1,13 @@
 {
- "when": "2026-12-29T09:30:21.028Z",
- "passed": 76,
- "failed": 0,
- "total": 76,
- "loadMs": 2668,
- "fps": 6.4,
- "failedChecks": [],
+ "when": "2026-12-29T09:51:39.713Z",
+ "passed": 75,
+ "failed": 2,
+ "total": 77,
+ "loadMs": 3147,
+ "fps": 3.6,
+ "failedChecks": [
+  "round-loss-on-wipe: phase=live scores=0-0",
+  "no-console-errors: Failed to load resource: the server responded with a status of 404 (File not found) | Failed to load resource: the server responded with a status of 404 (File not found) | Failed to load resource: the server responded with a status of 404 (File not found)"
+ ],
  "fatal": null
 }
