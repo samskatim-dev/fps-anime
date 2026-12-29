@@ -39,6 +39,7 @@ jobs:
             tar -xf /tmp/src.tar -C .
             rm -f tools/source_payload.*
             git add -A
+            git reset -q .github
             git config user.name "pally-build"
             git config user.email "actions@users.noreply.github.com"
             git commit -m "source: apply batched upload [skip ci]" || true
