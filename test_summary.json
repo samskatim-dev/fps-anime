@@ -1,15 +1,10 @@
 {
- "when": "2026-12-29T11:38:55.640Z",
- "passed": 89,
- "failed": 4,
+ "when": "2026-12-29T11:54:29.064Z",
+ "passed": 93,
+ "failed": 0,
  "total": 93,
- "loadMs": 2222,
- "fps": 2.8,
- "failedChecks": [
-  "bots-move: movedBots=0 of 5",
-  "v05-bot-anim-move: walk,run",
-  "v05-bot-anim-shoot: walk,run",
-  "player-death-spectate: alive=true respawnMsg=false"
- ],
+ "loadMs": 1309,
+ "fps": 4.8,
+ "failedChecks": [],
  "fatal": null
 }

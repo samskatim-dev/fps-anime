@@ -1,12 +1,12 @@
 {
- "when": "2026-12-29T11:38:55.640Z",
+ "when": "2026-12-29T11:54:29.064Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=2222 wallMs=3585"
+   "detail": "loadMs=1309 wallMs=2378"
   },
   {
    "name": "roster-6",
@@ -76,17 +76,17 @@
   {
    "name": "quality-high-shadows",
    "ok": true,
-   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":101,\"tris\":15840,\"geometries\":171,\"textures\":19}"
+   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":100,\"tris\":15828,\"geometries\":176,\"textures\":19}"
   },
   {
    "name": "quality-low-perf",
    "ok": true,
-   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":99,\"tris\":15836,\"geometries\":171,\"textures\":18}"
+   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":98,\"tris\":15824,\"geometries\":176,\"textures\":18}"
   },
   {
    "name": "quality-draw-calls",
    "ok": true,
-   "detail": "calls=99 tris=15836"
+   "detail": "calls=98 tris=15824"
   },
   {
    "name": "v03-weapon-glb-all",
@@ -121,7 +121,7 @@
   {
    "name": "select-hero-captain",
    "ok": true,
-   "detail": "[[\"captain\",\"medic\",\"tank\"],[\"ghost\",\"falcon\",\"viper\"]]"
+   "detail": "[[\"captain\",\"ghost\",\"falcon\"],[\"tank\",\"viper\",\"medic\"]]"
   },
   {
    "name": "hero-info",
@@ -131,7 +131,7 @@
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "captain,medic,tank,ghost,falcon,viper"
+   "detail": "captain,ghost,falcon,tank,viper,medic"
   },
   {
    "name": "match-start",
@@ -266,12 +266,12 @@
   {
    "name": "v05-run",
    "ok": true,
-   "detail": "speed=4.2"
+   "detail": "speed=4.5"
   },
   {
    "name": "v05-sprint",
    "ok": true,
-   "detail": "speed=6.2 run=4.2"
+   "detail": "speed=6.2 run=4.5"
   },
   {
    "name": "v05-crouch",
@@ -306,7 +306,7 @@
   {
    "name": "v05-fire-while-moving",
    "ok": true,
-   "detail": "shots 1->2 speed=4.5"
+   "detail": "shots 1->3 speed=4.5"
   },
   {
    "name": "v05-test-area",
@@ -316,7 +316,7 @@
   {
    "name": "joystick-move",
    "ok": true,
-   "detail": "moved=0.87m"
+   "detail": "moved=1.32m"
   },
   {
    "name": "v03-move-physics",
@@ -330,28 +330,28 @@
   },
   {
    "name": "bots-move",
-   "ok": false,
-   "detail": "movedBots=0 of 5"
+   "ok": true,
+   "detail": "movedBots=4 of 5"
   },
   {
    "name": "v03-bots-fixed-weapon",
    "ok": true,
-   "detail": "المسعف:pistol/pistol | الدبّ:shotgun/shotgun | الشبح:sniper/sniper | الصقر:rifle/rifle | الأفعى:smg/smg"
+   "detail": "الشبح:sniper/sniper | الصقر:rifle/rifle | الدبّ:shotgun/shotgun | الأفعى:smg/smg | المسعف:pistol/pistol"
   },
   {
    "name": "v05-bot-anim-move",
-   "ok": false,
-   "detail": "walk,run"
+   "ok": true,
+   "detail": "shoot,run,walk,idle"
   },
   {
    "name": "v05-bot-anim-shoot",
-   "ok": false,
-   "detail": "walk,run"
+   "ok": true,
+   "detail": "shoot,run,walk,idle"
   },
   {
    "name": "v05-bot-death-anim",
    "ok": true,
-   "detail": "{\"id\":\"medic_0_1\",\"ar\":\"المسعف\",\"anim\":\"death\",\"speed\":1.33,\"x\":2.48,\"y\":0,\"z\":3.86,\"grounded\":true,\"alive\":false,\"hasAnim\":true,\"states\":[\"idle\",\"walk\",\"run\",\"sprint\",\"jump\",\"fall\",\"land\",\"crouch\",\"shoot\",\"aim\",\"reload\",\"death\",\"attack\"]}"
+   "detail": "{\"id\":\"ghost_0_1\",\"ar\":\"الشبح\",\"anim\":\"death\",\"speed\":0,\"x\":-9.36,\"y\":0,\"z\":7.24,\"grounded\":true,\"alive\":false,\"hasAnim\":true,\"states\":[\"idle\",\"walk\",\"run\",\"sprint\",\"jump\",\"fall\",\"land\",\"crouch\",\"shoot\",\"aim\",\"reload\",\"death\",\"attack\"]}"
   },
   {
    "name": "he-thrown",
@@ -361,12 +361,12 @@
   {
    "name": "he-explodes",
    "ok": true,
-   "detail": "grenades=0 hp=84"
+   "detail": "grenades=0 hp=89"
   },
   {
    "name": "flash-blinds",
    "ok": true,
-   "detail": "blindT=1.93 flashT=0.88"
+   "detail": "blindT=1.91 flashT=undefined"
   },
   {
    "name": "plant-prompt",
@@ -396,7 +396,7 @@
   {
    "name": "round2-defender-side",
    "ok": true,
-   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":-6,\"z\":-14,\"timer\":35,\"site\":null,\"carrier\":\"ghost_1_0\"}"
+   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":-6,\"z\":-14,\"timer\":35,\"site\":null,\"carrier\":\"tank_1_0\"}"
   },
   {
    "name": "debug-plant",
@@ -420,8 +420,8 @@
   },
   {
    "name": "player-death-spectate",
-   "ok": false,
-   "detail": "alive=true respawnMsg=false"
+   "ok": true,
+   "detail": "alive=false respawnMsg=true"
   },
   {
    "name": "round-loss-on-wipe",
@@ -446,7 +446,7 @@
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=2.8 (swiftshader headless)"
+   "detail": "fps=4.8 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -473,122 +473,122 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 159875
+   "size": 159184
   },
   {
    "name": "char_captain",
    "file": "shots/char_captain.jpg",
-   "size": 160208
+   "size": 159072
   },
   {
    "name": "char_ghost",
    "file": "shots/char_ghost.jpg",
-   "size": 157439
+   "size": 156930
   },
   {
    "name": "char_viper",
    "file": "shots/char_viper.jpg",
-   "size": 158293
+   "size": 157603
   },
   {
    "name": "02_lobby_captain",
    "file": "shots/02_lobby_captain.jpg",
-   "size": 160239
+   "size": 158736
   },
   {
    "name": "03_buy",
    "file": "shots/03_buy.jpg",
-   "size": 121494
+   "size": 121941
   },
   {
    "name": "03b_countdown",
    "file": "shots/03b_countdown.jpg",
-   "size": 139738
+   "size": 140128
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 149722
+   "size": 150181
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 149621
+   "size": 150165
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 150540
+   "size": 152916
   },
   {
    "name": "12_ramp",
    "file": "shots/12_ramp.jpg",
-   "size": 141154
+   "size": 141371
   },
   {
    "name": "13_stairs",
    "file": "shots/13_stairs.jpg",
-   "size": 129810
+   "size": 130258
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 149409
+   "size": 152128
   },
   {
    "name": "14_bot_death",
    "file": "shots/14_bot_death.jpg",
-   "size": 146855
+   "size": 148465
   },
   {
    "name": "07b_grenade",
    "file": "shots/07b_grenade.jpg",
-   "size": 110734
+   "size": 111413
   },
   {
    "name": "07c_after_boom",
    "file": "shots/07c_after_boom.jpg",
-   "size": 113309
+   "size": 116972
   },
   {
    "name": "07d_flash",
    "file": "shots/07d_flash.jpg",
-   "size": 36028
+   "size": 38645
   },
   {
    "name": "08_bomb_planted",
    "file": "shots/08_bomb_planted.jpg",
-   "size": 119886
+   "size": 121491
   },
   {
    "name": "08b_bomb_win",
    "file": "shots/08b_bomb_win.jpg",
-   "size": 117307
+   "size": 119668
   },
   {
    "name": "08c_defused",
    "file": "shots/08c_defused.jpg",
-   "size": 144636
+   "size": 144327
   },
   {
    "name": "08d_board",
    "file": "shots/08d_board.jpg",
-   "size": 123343
+   "size": 134222
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 148949
+   "size": 142780
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 47904
+   "size": 47878
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 160009
+   "size": 159084
   }
  ],
  "consoleErrors": [],
@@ -596,8 +596,8 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 2222,
- "loadWallMs": 3585,
+ "loadMs": 1309,
+ "loadWallMs": 2378,
  "roster": [
   {
    "id": "captain",
@@ -956,9 +956,9 @@
    "glow": 7,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 101,
-   "tris": 15840,
-   "geometries": 171,
+   "calls": 100,
+   "tris": 15828,
+   "geometries": 176,
    "textures": 19
   },
   "low": {
@@ -972,9 +972,9 @@
    "glow": 2,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 99,
-   "tris": 15836,
-   "geometries": 171,
+   "calls": 98,
+   "tris": 15824,
+   "geometries": 176,
    "textures": 18
   },
   "med": {
@@ -988,9 +988,9 @@
    "glow": 5,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 99,
-   "tris": 15836,
-   "geometries": 171,
+   "calls": 98,
+   "tris": 15824,
+   "geometries": 176,
    "textures": 18
   }
  },
@@ -1147,10 +1147,10 @@
   },
   "player": true
  },
- "fps": 2.8,
+ "fps": 4.8,
  "summary": {
-  "passed": 89,
-  "failed": 4,
+  "passed": 93,
+  "failed": 0,
   "total": 93
  }
 }
