@@ -23,3 +23,8 @@
 - **xilinnihao-afk/sandline-threejs-fps** (MIT) — مرجع تصميم الجولات الإقصائية وترتيب أزرار اللمس.
 - **luckeyfaraday/threefps** (MIT) و**three.js examples/games_fps** (MIT) — مرجع كونترولر المنظور الأول (كبسولة-انزلاق).
 - كل الخرائط والأصوات والـviewmodels مولّدة برمجياً (Canvas/WebAudio) — بلا ملفات خارجية.
+
+## v0.3/v0.4 — أسلحة ومجسمات مرخّصة CC0 (عبر Touhid-HZ/shooter-asset-library)
+- **Quaternius Ultimate Guns Pack** (CC0) — ٦ أسلحة GLB: `models/weapons/{rifle,smg,shotgun,sniper,pistol,knife}.glb` (Assault Rifle 2-1، Submachine Gun 1، Shotgun 1، Sniper Rifle 1، Pistol 1، Bayonet).
+- **Kenney Factory / Retro Urban / Survival** (CC0) و**Quaternius Sci-Fi Essentials Kit** (CC0) — ١٢ مجسم ديكور في `models/props/`: factory_box_{large,small,wide,long}، factory_cone، scifi_{shelves,locker,crate,barrel}، urban_{pallet,dumpster}، survival_workbench.
+- المستودع الوسيط: https://github.com/Touhid-HZ/shooter-asset-library (ATTRIBUTION.md يوثّق كل حزمة ومؤلفها).
