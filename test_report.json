@@ -1,12 +1,12 @@
 {
- "when": "2026-12-29T09:23:57.460Z",
+ "when": "2026-12-29T09:30:21.028Z",
  "url": "http://127.0.0.1:8123/",
  "viewport": "844x390 @2x landscape (mobile touch)",
  "checks": [
   {
    "name": "loaded",
    "ok": true,
-   "detail": "loadMs=3090 wallMs=4679"
+   "detail": "loadMs=2668 wallMs=3856"
   },
   {
    "name": "roster-12",
@@ -71,17 +71,17 @@
   {
    "name": "quality-high-shadows",
    "ok": true,
-   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":101,\"tris\":35111,\"geometries\":154,\"textures\":17}"
+   "detail": "{\"quality\":\"high\",\"shadows\":true,\"shadowType\":2,\"pixelRatio\":1.75,\"toneMapping\":4,\"lights\":7,\"env\":true,\"glow\":7,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":103,\"tris\":35135,\"geometries\":150,\"textures\":17}"
   },
   {
    "name": "quality-low-perf",
    "ok": true,
-   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":99,\"tris\":35107,\"geometries\":154,\"textures\":16}"
+   "detail": "{\"quality\":\"low\",\"shadows\":false,\"shadowType\":2,\"pixelRatio\":0.7,\"toneMapping\":4,\"lights\":2,\"env\":true,\"glow\":2,\"contactShadows\":51,\"weaponGlb\":6,\"calls\":101,\"tris\":35131,\"geometries\":150,\"textures\":16}"
   },
   {
    "name": "quality-draw-calls",
    "ok": true,
-   "detail": "calls=99 tris=35107"
+   "detail": "calls=101 tris=35131"
   },
   {
    "name": "v03-weapon-glb-all",
@@ -111,7 +111,7 @@
   {
    "name": "select-hero-naruto",
    "ok": true,
-   "detail": "[[\"naruto\",\"anya\",\"luffy\"],[\"sanji\",\"sukuna\",\"goku\"]]"
+   "detail": "[[\"naruto\",\"luffy\",\"anya\"],[\"sukuna\",\"goku\",\"vegeta\"]]"
   },
   {
    "name": "hero-info",
@@ -121,7 +121,7 @@
   {
    "name": "lineup-6-distinct",
    "ok": true,
-   "detail": "naruto,anya,luffy,sanji,sukuna,goku"
+   "detail": "naruto,luffy,anya,sukuna,goku,vegeta"
   },
   {
    "name": "match-start",
@@ -196,7 +196,7 @@
   {
    "name": "bot-anims-playing",
    "ok": true,
-   "detail": "idle,,idle,idle,"
+   "detail": ",idle,idle,,"
   },
   {
    "name": "bomb-carried-round1",
@@ -246,12 +246,12 @@
   {
    "name": "joystick-move",
    "ok": true,
-   "detail": "moved=0.97m"
+   "detail": "moved=1.53m"
   },
   {
    "name": "v03-move-physics",
    "ok": true,
-   "detail": "mid=5.04 stop=0.21 tilt=0"
+   "detail": "mid=5.04 stop=0.01 tilt=0"
   },
   {
    "name": "touch-look",
@@ -261,12 +261,12 @@
   {
    "name": "bots-move",
    "ok": true,
-   "detail": "movedBots=2 of 5"
+   "detail": "movedBots=3 of 5"
   },
   {
    "name": "v03-bots-fixed-weapon",
    "ok": true,
-   "detail": "أنيا:pistol/pistol | لوفي:shotgun/shotgun | سانجي:shotgun/shotgun | سوكونا:rifle/rifle | غوكو:rifle/rifle"
+   "detail": "لوفي:shotgun/shotgun | أنيا:pistol/pistol | سوكونا:rifle/rifle | غوكو:rifle/rifle | فيجيتا:sniper/sniper"
   },
   {
    "name": "he-thrown",
@@ -276,57 +276,57 @@
   {
    "name": "he-explodes",
    "ok": true,
-   "detail": "grenades=0 hp=0"
+   "detail": "grenades=0 hp=28"
   },
   {
    "name": "flash-blinds",
    "ok": true,
-   "detail": "skipped: player died from own HE (expected at feet)"
+   "detail": "blindT=1.6 flashT=0.73"
   },
   {
    "name": "plant-prompt",
    "ok": true,
-   "detail": "skipped: not round1 attacker (phase=live round=2)"
+   "detail": "actBtn visible=true"
   },
   {
    "name": "bomb-planted",
    "ok": true,
-   "detail": "skipped"
+   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":35,\"site\":\"A\",\"carrier\":null}"
   },
   {
    "name": "bomb-explodes-wins",
    "ok": true,
-   "detail": "skipped"
+   "detail": "phase=roundEnd scores=1-0 bomb=exploded"
   },
   {
    "name": "bomb-exploded-state",
    "ok": true,
-   "detail": "skipped"
+   "detail": "exploded"
   },
   {
    "name": "round2-buy-opens",
    "ok": true,
-   "detail": "skipped"
+   "detail": "phase=buy round=2"
   },
   {
    "name": "round2-defender-side",
    "ok": true,
-   "detail": "skipped"
+   "detail": "attacker=1 bomb={\"state\":\"carried\",\"x\":-6,\"z\":-14,\"timer\":35,\"site\":null,\"carrier\":\"sukuna_1_0\"}"
   },
   {
    "name": "debug-plant",
    "ok": true,
-   "detail": "skipped"
+   "detail": "{\"state\":\"planted\",\"x\":-14.5,\"z\":12.2,\"timer\":35,\"site\":\"A\",\"carrier\":null}"
   },
   {
    "name": "defuse-prompt",
    "ok": true,
-   "detail": "skipped"
+   "detail": ""
   },
   {
    "name": "defuse-wins-defenders",
    "ok": true,
-   "detail": "skipped"
+   "detail": "scores=2-0 bomb=defused"
   },
   {
    "name": "player-board-tab",
@@ -341,27 +341,27 @@
   {
    "name": "round-loss-on-wipe",
    "ok": true,
-   "detail": "phase=roundEnd scores=0-2"
+   "detail": "phase=roundEnd scores=2-1"
   },
   {
    "name": "match-end",
-   "ok": false,
-   "detail": "phase=buy scores=0-2 resultVisible=false"
+   "ok": true,
+   "detail": "phase=matchEnd scores=5-1 resultVisible=true"
   },
   {
    "name": "result-title-win",
    "ok": true,
-   "detail": "فزت!"
+   "detail": "فزت! 🏆"
   },
   {
    "name": "back-to-lobby",
-   "ok": false,
-   "detail": "match"
+   "ok": true,
+   "detail": "lobby"
   },
   {
    "name": "fps-renders",
    "ok": true,
-   "detail": "fps=2.8 (swiftshader headless)"
+   "detail": "fps=6.4 (swiftshader headless)"
   },
   {
    "name": "no-page-errors",
@@ -388,87 +388,107 @@
   {
    "name": "01_lobby",
    "file": "shots/01_lobby.jpg",
-   "size": 180134
+   "size": 180688
   },
   {
    "name": "char_naruto",
    "file": "shots/char_naruto.jpg",
-   "size": 182291
+   "size": 182314
   },
   {
    "name": "char_itachi",
    "file": "shots/char_itachi.jpg",
-   "size": 180458
+   "size": 180422
   },
   {
    "name": "char_anya",
    "file": "shots/char_anya.jpg",
-   "size": 182743
+   "size": 182736
   },
   {
    "name": "02_lobby_naruto",
    "file": "shots/02_lobby_naruto.jpg",
-   "size": 182162
+   "size": 182156
   },
   {
    "name": "03_buy",
    "file": "shots/03_buy.jpg",
-   "size": 119521
+   "size": 119224
   },
   {
    "name": "03b_countdown",
    "file": "shots/03b_countdown.jpg",
-   "size": 133463
+   "size": 133276
   },
   {
    "name": "04_fps_view",
    "file": "shots/04_fps_view.jpg",
-   "size": 144381
+   "size": 144201
   },
   {
    "name": "05_firing",
    "file": "shots/05_firing.jpg",
-   "size": 144306
+   "size": 144068
   },
   {
    "name": "06_ads",
    "file": "shots/06_ads.jpg",
-   "size": 148353
+   "size": 143253
   },
   {
    "name": "07_bots_round",
    "file": "shots/07_bots_round.jpg",
-   "size": 149838
+   "size": 144556
   },
   {
    "name": "07b_grenade",
    "file": "shots/07b_grenade.jpg",
-   "size": 106684
+   "size": 106756
   },
   {
    "name": "07c_after_boom",
    "file": "shots/07c_after_boom.jpg",
-   "size": 107106
+   "size": 109395
+  },
+  {
+   "name": "07d_flash",
+   "file": "shots/07d_flash.jpg",
+   "size": 55577
+  },
+  {
+   "name": "08_bomb_planted",
+   "file": "shots/08_bomb_planted.jpg",
+   "size": 118536
+  },
+  {
+   "name": "08b_bomb_win",
+   "file": "shots/08b_bomb_win.jpg",
+   "size": 150570
+  },
+  {
+   "name": "08c_defused",
+   "file": "shots/08c_defused.jpg",
+   "size": 137322
   },
   {
    "name": "08d_board",
    "file": "shots/08d_board.jpg",
-   "size": 128596
+   "size": 129503
   },
   {
    "name": "09_spectate",
    "file": "shots/09_spectate.jpg",
-   "size": 128175
+   "size": 140976
   },
   {
    "name": "10_result",
    "file": "shots/10_result.jpg",
-   "size": 119627
+   "size": 47223
   },
   {
    "name": "11_lobby_again",
    "file": "shots/11_lobby_again.jpg",
-   "size": 119648
+   "size": 182294
   }
  ],
  "consoleErrors": [],
@@ -476,8 +496,8 @@
  "requestFailed": [],
  "browser": "Chrome/159.0.8154.58",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "loadMs": 3090,
- "loadWallMs": 4679,
+ "loadMs": 2668,
+ "loadWallMs": 3856,
  "roster": [
   {
    "id": "naruto",
@@ -791,9 +811,9 @@
    "glow": 7,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 101,
-   "tris": 35111,
-   "geometries": 154,
+   "calls": 103,
+   "tris": 35135,
+   "geometries": 150,
    "textures": 17
   },
   "low": {
@@ -807,9 +827,9 @@
    "glow": 2,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 99,
-   "tris": 35107,
-   "geometries": 154,
+   "calls": 101,
+   "tris": 35131,
+   "geometries": 150,
    "textures": 16
   },
   "med": {
@@ -823,9 +843,9 @@
    "glow": 5,
    "contactShadows": 51,
    "weaponGlb": 6,
-   "calls": 99,
-   "tris": 35107,
-   "geometries": 154,
+   "calls": 101,
+   "tris": 35131,
+   "geometries": 150,
    "textures": 16
   }
  },
@@ -892,23 +912,23 @@
   }
  },
  "beforePlant": {
-  "round": 2,
+  "round": 1,
   "phase": "live",
-  "attackerTeam": 1,
+  "attackerTeam": 0,
   "bomb": {
    "state": "carried",
-   "x": 0,
-   "z": -15.2,
+   "x": -6,
+   "z": 12.46,
    "timer": 35,
    "site": null,
-   "carrier": "sukuna_1_1"
+   "carrier": "player"
   },
   "player": true
  },
- "fps": 2.8,
+ "fps": 6.4,
  "summary": {
-  "passed": 74,
-  "failed": 2,
+  "passed": 76,
+  "failed": 0,
   "total": 76
  }
 }

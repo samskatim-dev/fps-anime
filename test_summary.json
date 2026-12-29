@@ -1,13 +1,10 @@
 {
- "when": "2026-12-29T09:23:57.460Z",
- "passed": 74,
- "failed": 2,
+ "when": "2026-12-29T09:30:21.028Z",
+ "passed": 76,
+ "failed": 0,
  "total": 76,
- "loadMs": 3090,
- "fps": 2.8,
- "failedChecks": [
-  "match-end: phase=buy scores=0-2 resultVisible=false",
-  "back-to-lobby: match"
- ],
+ "loadMs": 2668,
+ "fps": 6.4,
+ "failedChecks": [],
  "fatal": null
 }
