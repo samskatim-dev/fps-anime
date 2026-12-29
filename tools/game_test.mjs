@@ -197,6 +197,18 @@ try {
   const flat = [...lineup[0], ...lineup[1]];
   check('lineup-6-distinct', new Set(flat).size === 6, flat.join(','));
   await shot(page, '02_lobby_captain', shots);
+  // v0.5e: الجنود الجدد بزيّ تكتيكي — تأكيد إعادة استهداف الكليبات + لقطات أوضاع الإطلاق والموت
+  const rtInfo = await page.evaluate(() => window.__game.roster.map(r => ({ id: r.id, retargeted: r.retargeted, coverage: r.coverage })));
+  report.retarget = rtInfo;
+  check('v05e-operators-retargeted', rtInfo.every(r => r.retargeted >= 10 && r.coverage >= 5), JSON.stringify(rtInfo));
+  const poseShoot = await page.evaluate(() => window.__game.api.poseHero('shoot', 0.08));
+  await sleep(250);
+  await shot(page, '02b_hero_shoot', shots);
+  const poseDeath = await page.evaluate(() => window.__game.api.poseHero('death', 1.6));
+  await sleep(250);
+  await shot(page, '02c_hero_death', shots);
+  check('v05e-hero-pose', poseShoot && poseDeath, JSON.stringify({ poseShoot, poseDeath }));
+  await page.evaluate(() => window.__game.api.poseHero('idle', 0));
 
   // ---- بدء المباراة (v0.2: تبدأ بمرحلة شراء) ----
   await clickSel(page, '#startBtn');

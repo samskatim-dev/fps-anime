@@ -1,6 +1,6 @@
 # CREDITS — أنمي سترايك ٣ ضد ٣
 
-> ملاحظة: الشخصيات نماذج **فان-آرت أنمي** من مستودعات GitHub عامة، مو مرخّصة رسمياً من أصحاب الحقوق. للاستعمال الشخصي/التجريبي؛ لأي نشر تجاري لازم تنشال أو تنبدل بنماذج مرخّصة.
+> ملاحظة: الشخصيات المستعملة حالياً (v0.5e) هي **٦ نماذج جنود مرخّصة CC BY 4.0 من vinish.dev** + مانح حركات Quaternius CC0 — شوف قسم v0.5e بالأسفل. جدول الفان-آرت الأنمي تحت **مهجور وغير مستعمل** (ولا شخصية منه بالـroster).
 
 | # | الشخصية | الملف | المصدر |
 |---|---|---|---|
@@ -33,3 +33,18 @@
 ## v0.5 — شخصيات وحركة واقعية
 - **Quaternius — Universal Base Characters** (Superhero_Male_FullBody و Superhero_Female_FullBody) — CC0، عبر مرآة GitHub: `NafisRayan/Animate-Rigged-Humanoid-No-Blender` (test/human_male.glb و test/human_female.glb — مدموجين مع الكليبات).
 - **Quaternius — Universal Animation Library 1 & 2 (UAL1/UAL2)** — CC0 (٨٦ كليب حركة لكل شخصية: idle/walk/run/jump/crouch/attack/hit/death…)، مدموجة في نفس الملفات.
+
+
+## v0.5e — أوبريترز بزيّ تكتيكي كامل (مرخّص، ٢٩/١٢/٢٠٢٦)
+**الجنود الستة — CC BY 4.0 — من vinish.dev (https://vinish.dev/free-3d-models/soldiers/)**
+- «Infantry Soldier» by vinish.dev — `models/op_infantry.glb` (الكابتن) — مخفّض ٥١٢ للخامات ومضغوط الكليبات (تغيير بالملف: resize + compression).
+- «Desert Soldier» by vinish.dev — `models/op_desert.glb` (الشبح).
+- «Military Pilot» by vinish.dev — `models/op_pilot.glb` (الأفعى).
+- «Tank Crewman» by vinish.dev — `models/op_tank.glb` (الدبّ).
+- «Jungle Scout» by vinish.dev — `models/op_jungle.glb` (الصقر).
+- «Combat Medic» by vinish.dev — `models/op_medic.glb` (المسعف).
+- الترخيص: Creative Commons Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/ — الاستعمال التجاري مسموح مع ذكر المصنّف. كل ملف GLB فيه `asset.copyright` بنفس سطر الكريدي.
+- كل نموذج: ١٥–١٨ ألف مثلث، ~١–١٫٥ ميغا، هيكل واحد ١٧ عظمة، حركات أصلية Idle/Walk/Run.
+
+**مانح الحركات (ما بينعرض)** — Quaternius Universal Base Characters + Universal Animation Library 1+2 (CC0) عبر `NafisRayan/Animate-Rigged-Humanoid-No-Blender` (test/human_male.glb) → `models/donor.glb` (مضغوط لـ ١٥ كليب: Idle/Walk/Jog/Sprint/Jump×3/Crouch×2/Pistol_Shoot/Aim/Reload/Hit/Death/Roll).
+كليبات المانح (shoot/death/hit/jump/fall/land/crouch/crouchWalk/sprint/aim/reload) تُعاد استهدافها على هيكل الجنود وقت التحميل عبر `js/anim.js` (bakeClip).

@@ -49,14 +49,24 @@
     return list;
   }
 
-  // slot -> bone (أول تطابق لكل slot)
+  // slot -> bone (أول تطابق لكل slot) + سلسلة العمود الفقري: أول عظمة spine وأعلى واحدة chest
   function mapBones(root) {
-    var bones = collectBones(root), map = {}, all = {};
+    var bones = collectBones(root), map = {}, spineChain = [];
     for (var i = 0; i < bones.length; i++) {
       var s = slotOf(bones[i].name);
       if (!s) continue;
+      if (s === 'spine' || s === 'chest') { spineChain.push([bones[i], s]); continue; }
       if (!map[s]) map[s] = bones[i];
-      else if (s === 'hand') continue;
+    }
+    var hasChest = false;
+    for (var k = 0; k < spineChain.length; k++) if (spineChain[k][1] === 'chest') hasChest = true;
+    if (spineChain.length) {
+      map.spine = spineChain[0][0];
+      if (hasChest) {
+        for (var k2 = 0; k2 < spineChain.length; k2++) if (spineChain[k2][1] === 'chest') map.chest = spineChain[k2][0];
+      } else if (spineChain.length > 1) {
+        map.chest = spineChain[spineChain.length - 1][0];
+      }
     }
     return { map: map, bones: bones };
   }
@@ -146,7 +156,10 @@
       tParent[b.uuid] = b.parent;
     }
     var hipsT = tm.hips, hipsD = dm.hips;
-    var hipsD_restLocal = hipsD.position.clone();
+    targetRoot.updateMatrixWorld(true);
+    var hipsD_restW = new TH.Vector3(); hipsD.getWorldPosition(hipsD_restW);
+    var hipsT_restW = new TH.Vector3(); hipsT.getWorldPosition(hipsT_restW);
+    var hipsT_parent = hipsT.parent;
     var tPos = {}, dPos = {};
     for (i = 0; i < targetAll.length; i++) { var _v = new TH.Vector3(); targetAll[i].getWorldPosition(_v); tPos[targetAll[i].uuid] = _v; }
     for (i = 0; i < donorAll.length; i++) { var _v2 = new TH.Vector3(); donorAll[i].getWorldPosition(_v2); dPos[donorAll[i].uuid] = _v2; }
@@ -203,11 +216,13 @@
           trackQ[b.uuid][f * 4] = lq.x; trackQ[b.uuid][f * 4 + 1] = lq.y; trackQ[b.uuid][f * 4 + 2] = lq.z; trackQ[b.uuid][f * 4 + 3] = lq.w;
         }
       }
-      // hips translation
-      var hp = hipsD.position;
-      hipsPos[f * 3] = tRestLocalP[hipsT.uuid].x + (hp.x - hipsD_restLocal.x) * ratio;
-      hipsPos[f * 3 + 1] = tRestLocalP[hipsT.uuid].y + (hp.y - hipsD_restLocal.y) * ratio;
-      hipsPos[f * 3 + 2] = tRestLocalP[hipsT.uuid].z + (hp.z - hipsD_restLocal.z) * ratio;
+      // hips translation — عالمياً (المتبرع والهدف محاورهم مختلفة)، ثم تحويل لمحاور الأب عند الهدف
+      var hwp = new TH.Vector3(); hipsD.getWorldPosition(hwp);
+      var hDeltaW = hwp.sub(hipsD_restW).multiplyScalar(ratio).add(hipsT_restW);
+      var hLocal = hipsT_parent ? hipsT_parent.worldToLocal(hDeltaW) : hDeltaW;
+      hipsPos[f * 3] = hLocal.x;
+      hipsPos[f * 3 + 1] = hLocal.y;
+      hipsPos[f * 3 + 2] = hLocal.z;
 
       // تتبّع القدمين (على المتبرع — نسبيّ للورك) لقياس سرعة الكليب
       var hl = new TH.Vector3(), hr = new TH.Vector3(), hpv = new TH.Vector3(), hfl = new TH.Vector3(), hfr = new TH.Vector3();
@@ -264,16 +279,16 @@
       walk: find(/walk/i, /crouch|duck|back/i) || find(/walk/i),
       run: find(/run|jog/i, /crouch/i) || find(/jog|run/i),
       sprint: find(/sprint/i, /crouch/i),
-      jump: find(/^jump$|jump/i, /land|fall/i),
-      fall: find(/^fall$|fall|air/i),
+      jump: find(/jump_?start|^jump$/i) || find(/jump/i, /land|loop|fall|air/i),
+      fall: find(/jump_?loop|^fall$|fall|air/i),
       land: find(/land/i),
-      crouch: find(/duck|crouch/i, /walk|move/i),
-      crouchWalk: find(/crouch.*(walk|move)|(walk|move).*crouch/i),
+      crouch: find(/crouch_?idle|duck_?idle/i) || find(/^(crouch|duck)$/i) || find(/duck|crouch/i, /walk|move|fwd|back/i),
+      crouchWalk: find(/crouch.*(fwd|walk|move)|(walk|move).*crouch/i) || find(/crouch/i, /idle/i),
       shoot: find(/^shoot$|shoot|fire_|rifle|gun/i) || find(/attack|swing|slash|punch/i),
       aim: find(/aim|idle_gun/i),
       reload: find(/reload/i),
       death: find(/^death$|death|die|lose/i) || find(/fall/i),
-      hit: find(/^hit$|hitreact|hurt/i),
+      hit: find(/^hit/i) || find(/hitreact|hurt/i),
       melee: find(/swing|slash|stab|punch|kick/i),
       strafeL: find(/strafe_?l|strafe_?left/i),
       strafeR: find(/strafe_?r|strafe_?right/i),

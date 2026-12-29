@@ -1,5 +1,5 @@
 {
-  "note": "v0.5 — شخصيات عمليات واقعية (Quaternius Universal Base Characters + UAL1/UAL2، CC0): الملفات الخام بتنزّل ع tmp/src/ (human_male.glb/human_female.glb من ريبو NafisRayan/Animate-Rigged-Humanoid-No-Blender — دمج جاهز للشخصية مع ٨٦ أنيميشن) وبعدين tools/optimize_models.py يخفّض الخامات لـ512 ويحتفظ بكليبات الحركة الأساسية ويطلع models/operator_m.glb و operator_f.glb.",
+  "note": "v0.5e — أوبريترز بزيّ تكتيكي كامل: ٦ موديلات جنود جاهزة ومرخّصة CC BY 4.0 من vinish.dev (infantry/desert/pilot/tank/jungle/medic — ١٥–١٨ ألف مثلث و~١٫٥ ميغا للواحد، بنفس الهيكل ١٧ عظمة، وعليها Idle/Walk/Run). المانح donor.glb (Quaternius CC0) مصدر الحركات المتبقية (shoot/death/hit/jump/crouch/reload/aim/sprint) — تتخبز في js/anim.js (bakeClip) وقت التحميل. تشفير/ضغط: tools/optimize_models.py → models/op_*.glb و models/donor.glb. الأنمي القديم (models/anya..zoro) مو مستعمل.",
   "lib": [
     {
       "file": "lib/three.min.js",
@@ -12,16 +12,46 @@
   ],
   "models": [
     {
-      "id": "operator_m",
-      "file": "tmp/src/operator_m.glb",
+      "id": "donor",
+      "file": "tmp/src/donor.glb",
       "url": "https://raw.githubusercontent.com/NafisRayan/Animate-Rigged-Humanoid-No-Blender/main/test/human_male.glb",
-      "source": "Quaternius Universal Base Characters (Superhero_Male_FullBody) + Universal Animation Library 1+2 — CC0 — merged via NafisRayan/Animate-Rigged-Humanoid-No-Blender (test/human_male.glb); optimized to models/operator_m.glb"
+      "source": "Quaternius Universal Base Characters + Universal Animation Library 1+2 (CC0) — مانح الحركات فقط: تنخبز كليباته على الجنود وقت التحميل (models/donor.glb)"
     },
     {
-      "id": "operator_f",
-      "file": "tmp/src/operator_f.glb",
-      "url": "https://raw.githubusercontent.com/NafisRayan/Animate-Rigged-Humanoid-No-Blender/main/test/human_female.glb",
-      "source": "Quaternius Universal Base Characters (Superhero_Female_FullBody) + Universal Animation Library 1+2 — CC0 — merged via NafisRayan/Animate-Rigged-Humanoid-No-Blender (test/human_female.glb); optimized to models/operator_f.glb"
+      "id": "op_infantry",
+      "file": "tmp/src/op_infantry.glb",
+      "url": "https://vinish-models.pages.dev/soldiers/infantry-soldier.glb",
+      "source": "\"Infantry Soldier\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — جندي مشاة — حقل أخضر، خوذة ونظارات، صدرية وحقيبة، منظار؛ مضغوط لـmodels/op_infantry.glb"
+    },
+    {
+      "id": "op_desert",
+      "file": "tmp/src/op_desert.glb",
+      "url": "https://vinish-models.pages.dev/soldiers/desert-soldier.glb",
+      "source": "\"Desert Soldier\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — جندي صحراء — تمّو صحراوي، قبّعة عريضة، نظارات، وشاح وحافظة خرائط؛ مضغوط لـmodels/op_desert.glb"
+    },
+    {
+      "id": "op_pilot",
+      "file": "tmp/src/op_pilot.glb",
+      "url": "https://vinish-models.pages.dev/soldiers/military-pilot.glb",
+      "source": "\"Military Pilot\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — طيّار عسكري — بدلة طيران زيتونية، حزام، نظارات وقفّازات؛ مضغوط لـmodels/op_pilot.glb"
+    },
+    {
+      "id": "op_tank",
+      "file": "tmp/src/op_tank.glb",
+      "url": "https://vinish-models.pages.dev/soldiers/tank-crewman.glb",
+      "source": "\"Tank Crewman\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — طاقم دبابة — أفرول زيتوني، خوذة مبطّنة مع سمّاعات وميكروفون؛ مضغوط لـmodels/op_tank.glb"
+    },
+    {
+      "id": "op_jungle",
+      "file": "tmp/src/op_jungle.glb",
+      "url": "https://vinish-models.pages.dev/soldiers/jungle-scout.glb",
+      "source": "\"Jungle Scout\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — كشّاف أدغال — تمّو أخضر، قبّعة عريضة، حقيبة وحافظة خرائط؛ مضغوط لـmodels/op_jungle.glb"
+    },
+    {
+      "id": "op_medic",
+      "file": "tmp/src/op_medic.glb",
+      "url": "https://vinish-models.pages.dev/soldiers/combat-medic.glb",
+      "source": "\"Combat Medic\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — مسعفة قتالية — حقل أخضر، خوذة، شارات بيضاء وحقيبة إسعاف؛ مضغوط لـmodels/op_medic.glb"
     }
   ],
   "weapons_note": "v0.3 — أسلحة GLB حقيقية من Quaternius Ultimate Guns Pack (CC0) عبر مستودع Touhid-HZ/shooter-asset-library؛ تنزّلها workflow لـmodels/weapons/",

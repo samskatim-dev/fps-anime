@@ -17,6 +17,7 @@
 
   // ---------- ثوابت ----------
   var EYE = 1.6, BODY_H = 1.8, RADIUS = 0.36, GRAV = 22, JUMP_V = 7.4;
+  var DONOR_URL = 'models/donor.glb';
   var BASE_SPEED = 4.5, SENS = 0.0023, FOV = 74, ROUND_TIME = 80, FIRST_TO = 5, COUNTDOWN = 3;
   var HERO_SPOT = { x: -0.6, z: 3.2 };
   // v0.2: قنبلة + اقتصاد + صعوبات
@@ -134,50 +135,7 @@
     need.forEach(function (k) { if (m[k]) n++; });
     return n;
   }
-  // v0.5: تجهيز الأوبريتر — خوذة تكتيكية + سترة على عظام الهيكل (world-space ثم attach للعظمة)
-  function findBone(wrap, re) {
-    var found = null;
-    wrap.traverse(function (o) { if (!found && o.isBone && re.test(o.name || '')) found = o; });
-    return found;
-  }
-  function dressOperator(wrap, def) {
-    if (!def || def.dress === false) return;
-    try {
-      wrap.updateMatrixWorld(true);
-      var head = findBone(wrap, /(^|[_\s.])head([_\s.]|$)/i) || findBone(wrap, /head/i);
-      if (head) {
-        var hp = new THREE.Vector3(); head.getWorldPosition(hp);
-        var g = new THREE.Group();
-        var shellMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(def.helmet || '#2c333d'), roughness: 0.6, metalness: 0.25 });
-        var visorMat = new THREE.MeshStandardMaterial({ color: 0x10151c, roughness: 0.2, metalness: 0.7, emissive: 0x0a1622, emissiveIntensity: 0.45 });
-        var shell = new THREE.Mesh(new THREE.SphereGeometry(0.146, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), shellMat);
-        shell.scale.set(1.0, 1.06, 1.12); g.add(shell);
-        var visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.055, 0.06), visorMat);
-        visor.position.set(0, -0.005, 0.128); g.add(visor);
-        var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.15, 0.03, 14, 1, true), shellMat);
-        rim.position.set(0, -0.062, 0.01); rim.rotation.x = 0.12; g.add(rim);
-        g.position.set(hp.x, hp.y + 0.092, hp.z + 0.004);
-        g.updateMatrixWorld(true);
-        head.attach(g);
-      }
-      var chest = findBone(wrap, /spine2|upperchest|chest/i) || findBone(wrap, /spine/i);
-      if (chest) {
-        var cp = new THREE.Vector3(); chest.getWorldPosition(cp);
-        var vg = new THREE.Group();
-        var vestMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(def.vest || '#353d48'), roughness: 0.86, metalness: 0.05 });
-        var vest = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.42, 0.27), vestMat); vg.add(vest);
-        var pouchMat = new THREE.MeshStandardMaterial({ color: 0x1d2229, roughness: 0.92 });
-        [-0.12, 0, 0.12].forEach(function (px) {
-          var pch = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.06), pouchMat);
-          pch.position.set(px, -0.09, 0.155); vg.add(pch);
-        });
-        vg.position.set(cp.x, cp.y - 0.02, cp.z + 0.01);
-        vg.updateMatrixWorld(true);
-        chest.attach(vg);
-      }
-    } catch (e) { /* تجاهل */ }
-  }
-
+  // v0.5e: لبس الأوبريتر صار من موديلات GLB جاهزة مرخّصة (vinish.dev CC BY 4.0) — شلنا الخوذة/السترة المكعّبة
   function loadGLB(url) {
     return new Promise(function (resolve, reject) {
       gltfLoader.load(url, resolve, undefined, function (e) { reject(new Error('فشل تحميل ' + url)); });
@@ -402,10 +360,24 @@
 
     // v0.3: حمّل مجسمات الأسلحة الحقيقية أول (٦ ملفات صغيرة)
     // v0.4: مجسمات ديكور CC0 للمستودع ثم الأسلحة ثم الشخصيات
+    // v0.5e: بعدها المانح (donor) — هيكل Quaternius بكليبات UAL الكاملة اللي نعيد استهدافها على لبس الجنود
     loadProps(function () {
-      loadAllWeapons(function () { startRoster(); });
+      loadAllWeapons(function () { loadDonor(function () { startRoster(); }); });
     });
     return;
+    function loadDonor(done) {
+      loadGLB(DONOR_URL).then(function (gltf) {
+        var wrap = prepModel(gltf.scene, { id: 'donor', yawFix: 0 });
+        var clips = gltf.animations || [];
+        var map = mapClips(clips);
+        var asset = { ok: true, wrap: wrap, baseYaw: wrap.rotation.y, map: map, clips: clips, thumb: null, err: null, inUse: false, coverage: clipCoverage(map), isDonor: true };
+        wrap.visible = false; scene.add(wrap);
+        G.assets.__donor = asset;
+      }).catch(function (err) {
+        G.errors.push('donor: ' + (err && err.message || err));
+        G.assets.__donor = { ok: false, err: String(err && err.message || err) };
+      }).then(function () { if (done) done(); });
+    }
     function startRoster() {
     var list = ROSTER.slice(), done = 0, total = list.length;
     function next() {
@@ -419,7 +391,6 @@
       var def = list.shift();
       loadGLB(def.url).then(function (gltf) {
         var wrap = prepModel(gltf.scene, def);
-        dressOperator(wrap, def);
         var clips = gltf.animations || [];
         var map = mapClips(clips);
         var mixer = new THREE.AnimationMixer(wrap);
@@ -446,20 +417,25 @@
     }
   }
 
-  // v0.5: لو شخصية ناقصة كليبات، اخبز الناقص من أول شخصية كاملة الكليبات (retarget عبر AnimSys.bakeClip)
+  // v0.5e: كل الأوبريترز الجدد عليهم Idle/Walk/Run بس — نخبز الباقي (shoot/death/hit/jump/crouch/...) من المانح (Quaternius UAL) عبر AnimSys.bakeClip
   function finalizeAnims() {
     if (!window.AnimSys || !AnimSys.bakeClip) return;
-    var donor = null;
-    ROSTER.forEach(function (d) { var a = G.assets[d.id]; if (!donor && a && a.ok && clipCoverage(a.map) >= 4) donor = a; });
+    var donor = G.assets.__donor;
+    if (!donor || !donor.ok) {
+      donor = null;
+      ROSTER.forEach(function (d) { var a = G.assets[d.id]; if (!donor && a && a.ok && clipCoverage(a.map) >= 4) donor = a; });
+    }
     if (!donor) return;
-    var coreKeys = ['idle', 'walk', 'run', 'jump', 'fall', 'shoot', 'death', 'hit'];
+    var coreKeys = ['idle', 'walk', 'run', 'sprint', 'jump', 'fall', 'land', 'crouch', 'crouchWalk', 'shoot', 'aim', 'reload', 'death', 'hit'];
+    var dInfo = null;
+    try { dInfo = AnimSys.mapBones(donor.wrap); } catch (e) { dInfo = null; }
+    if (!dInfo) return;
     ROSTER.forEach(function (d) {
       var a = G.assets[d.id];
       if (!a || !a.ok || a === donor) return;
       var missing = coreKeys.filter(function (k) { return !a.map[k]; });
       if (!missing.length) { a.retargeted = 0; return; }
       try {
-        var dInfo = AnimSys.mapBones(donor.wrap);
         var tInfo = AnimSys.mapBones(a.wrap);
         var dp = donor.wrap.position.clone(), dq = donor.wrap.quaternion.clone();
         var tp = a.wrap.position.clone(), tq = a.wrap.quaternion.clone();
@@ -475,7 +451,10 @@
         });
         donor.wrap.position.copy(dp); donor.wrap.quaternion.copy(dq);
         a.wrap.position.copy(tp); a.wrap.quaternion.copy(tq);
+        a.wrap.updateMatrixWorld(true);
+        if (a.map.shoot && !a.map.attack) a.map.attack = a.map.shoot;
         a.retargeted = baked;
+        a.coverage = clipCoverage(a.map);
       } catch (e) { a.retargeted = 0; }
     });
   }
@@ -2875,6 +2854,17 @@
     },
     api: {
       preview: function (id) { preview(id); },
+      poseHero: function (key, t) {
+        var id = G.activeHero || G.lineup[0][0]; var a = G.assets[id];
+        if (!a || !a.ok || !a.mixer) return false;
+        var clip = a.map[key]; if (!clip) return false;
+        try {
+          a.mixer.stopAllAction();
+          var act = a.mixer.clipAction(clip); act.reset(); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play();
+          a.mixer.setTime(t || 0);
+        } catch (e) { return false; }
+        return true;
+      },
       select: function (id) { onCardClick(id); },
       shuffle: function () { shuffleLineup(true); preview(G.lineup[0][0]); },
       start: function () { startMatch(); },
